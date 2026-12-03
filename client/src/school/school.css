@@ -63,13 +63,8 @@
 }
 
 .school-app-shell .school-sidebar-brand b,
-.school-app-shell .school-sidebar-brand small,
 .school-app-shell .school-sidebar-brand b span {
   color: #fff;
-}
-
-.school-app-shell .school-sidebar-brand small {
-  opacity: 0.72;
 }
 
 .school-app-shell .school-sidebar-tenant {
@@ -359,6 +354,13 @@
   letter-spacing: 0.8px;
 }
 
+.library-module-heading .library-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
 .library-eyebrow i {
   width: 7px;
   height: 7px;
@@ -370,10 +372,11 @@
 .library-welcome h1,
 .library-module-heading h1 {
   margin: 11px 0 5px;
-  color: #19243a;
-  font-size: 23px;
+  color: #0f172a;
+  font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: 0;
+  line-height: 1.15;
 }
 
 .school-page-content h1 {
@@ -383,9 +386,10 @@
 .library-welcome p,
 .library-module-heading p {
   margin: 0;
-  color: #818da1;
-  font-size: 11px;
-  line-height: 1.6;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
 }
 
 .library-subscription {
@@ -715,9 +719,15 @@
 
 .school-sidebar-brand-copy {
   min-width: 0;
-  display: grid;
+  display: flex;
   flex: 1;
-  gap: 4px;
+  align-items: center;
+}
+
+.school-sidebar-brand-copy > b {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .school-sidebar-toggle {
@@ -1428,11 +1438,18 @@
   .school-profile-modal { padding: 15px; }
 }
 
-.school-app-shell .school-topbar-left > div { gap: 3px; }
-.school-app-shell .school-topbar-left b { color: #26334b; font-size: 15px; font-weight: 700; }
+.school-app-shell .school-topbar-left { min-width: 0; flex: 1 1 auto; }
+.school-app-shell .school-topbar-left > div { min-width: 0; flex: 1 1 auto; gap: 3px; overflow: hidden; }
+.school-app-shell .school-topbar-left b { display: block; overflow: hidden; color: #0f172a; font-size: 20px; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .school-app-shell .school-profile-trigger.school-avatar-only { background: #fff4e9; }
 .school-app-shell .school-profile-trigger.school-avatar-only:hover,
 .school-app-shell .school-profile-trigger.school-avatar-only[aria-expanded="true"] { background: #fff1e5; }
+
+@media (max-width: 767px) {
+  .school-app-shell .school-topbar-left b { font-size: 18px; }
+  .library-module-heading h1,
+  .library-welcome h1 { font-size: 24px; }
+}
 
 .catalog-page .master-button-primary,
 .catalog-modal-backdrop .master-button-primary { background: linear-gradient(110deg, #f97316, #3b82f6); }
@@ -3896,8 +3913,8 @@
 .book-destruction-modal { width: min(620px, calc(100vw - 32px)); }
 .book-destruction-page .library-module-heading .library-eyebrow,
 .book-destruction-modal .book-destruction-heading-copy .library-eyebrow { font-size: 10px !important; }
-.book-destruction-page .library-module-heading h1 { margin: 7px 0 5px; font-size: 24px !important; line-height: 1.3; }
-.book-destruction-page .library-module-heading p { max-width: 680px; font-size: 13px !important; line-height: 1.55; }
+.book-destruction-page .library-module-heading h1 { margin: 7px 0 5px; line-height: 1.15; }
+.book-destruction-page .library-module-heading p { max-width: 680px; }
 .book-destruction-modal .book-destruction-heading-copy h2 { margin: 4px 0 0; font-size: 20px !important; line-height: 1.3; }
 .book-destruction-modal .book-destruction-heading-copy p { margin: 5px 0 0; color: #7d899d; font-size: 12px !important; line-height: 1.5; }
 .book-destruction-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -3947,8 +3964,6 @@
 .platform-audit-table .activity-row { min-width: 720px; }
 
 @media (max-width: 620px) {
-  .book-destruction-page .library-module-heading h1 { font-size: 22px !important; }
-  .book-destruction-page .library-module-heading p { font-size: 12px !important; }
   .book-destruction-modal .book-destruction-heading-copy h2 { font-size: 18px !important; }
   .book-destruction-modal .book-destruction-heading-copy p { font-size: 11px !important; }
   .book-destruction-history .library-panel-heading { align-items: flex-start; }

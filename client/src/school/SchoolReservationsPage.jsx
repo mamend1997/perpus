@@ -347,7 +347,7 @@ export default function SchoolReservationsPage({ rights, role, account }) {
                       <td><b>{reservation.book_title}</b><small>{Number(reservation.quantity || 1)} eksemplar · Booking #{reservation.id}</small>{reservation.notes && <small>{reservation.notes}</small>}</td>
                       {!isMember && <td>{reservation.member_name}<small>{reservation.nis_nisn || 'Anggota perpustakaan'}</small></td>}
                       <td>{formatDate(reservation.reservation_date, true)}</td>
-                      <td><span className={`loan-status-badge ${reservation.status.toLowerCase()}`}>{statusLabel(reservation.status)}</span>
+                      <td><span className={`loan-status-badge ${String(reservation.status || '').toLowerCase()}`}>{statusLabel(reservation.status)}</span>
                         {reservation.ready_notified_at && <small>Siap sejak {formatDate(reservation.ready_notified_at, true)}</small>}
                       </td>
                       <td>{reservation.expired_date ? formatDate(reservation.expired_date, true) : 'Belum diberitahukan'}</td>
@@ -378,7 +378,7 @@ export default function SchoolReservationsPage({ rights, role, account }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Menampilkan {reservations.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {pagination.total.toLocaleString('id-ID')} booking</span>
+          <span>Menampilkan {reservations.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, Number(pagination.total) || 0)} dari {Number(pagination.total || 0).toLocaleString('id-ID')} booking</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))}><ChevronLeft size={17} /></button>
             <span>Halaman {pagination.totalPages ? page : 0} dari {pageCount}</span>

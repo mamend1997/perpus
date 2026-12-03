@@ -381,7 +381,7 @@ export default function SchoolReviewsPage({ rights, role }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Menampilkan {reviews.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {pagination.total.toLocaleString('id-ID')} ulasan</span>
+          <span>Menampilkan {reviews.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, Number(pagination.total) || 0)} dari {Number(pagination.total || 0).toLocaleString('id-ID')} ulasan</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))}><ChevronLeft size={17} /></button>
             <span>Halaman {pagination.totalPages ? page : 0} dari {pageCount}</span>

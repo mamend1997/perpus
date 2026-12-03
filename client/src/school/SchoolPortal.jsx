@@ -93,9 +93,7 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
-  const [profile, setProfile] = useState({ id: account.id, name: account.name, email: account.email, avatar: null });
-  const [profileLoaded, setProfileLoaded] = useState(false);
-  const [profileLoading, setProfileLoading] = useState(false);
+  const [profile, setProfile] = useState({ id: account.id, name: account.name, email: account.email, avatar: account.avatar || account.photo || null });
   const [profileError, setProfileError] = useState('');
   const [printIdentity, setPrintIdentity] = useState(() => ({
     name: account.school?.name || 'Sekolah',
@@ -249,24 +247,18 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   }, [role]);
 
   useEffect(() => {
-    if (!profileOpen || profileLoaded) return undefined;
     let activeRequest = true;
-    setProfileLoading(true);
     setProfileError('');
     fetchSchoolProfile()
       .then(({ profile: currentProfile }) => {
         if (!activeRequest) return;
         setProfile(currentProfile);
-        setProfileLoaded(true);
       })
       .catch((error) => {
         if (activeRequest) setProfileError(error.message);
       })
-      .finally(() => {
-        if (activeRequest) setProfileLoading(false);
-      });
     return () => { activeRequest = false; };
-  }, [profileLoaded, profileOpen]);
+  }, [account.id]);
 
   useSchoolFavicon(school.logo);
 
@@ -341,7 +333,6 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   function handleProfileUpdated(updatedProfile) {
     const updatedAccount = { ...account, ...updatedProfile };
     setProfile(updatedProfile);
-    setProfileLoaded(true);
     onAccountUpdated?.(updatedAccount);
     setProfileEditorOpen(false);
     setProfileOpen(false);
@@ -390,7 +381,7 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
       >
         <div className="school-sidebar-brand">
           <div className="brand-mark">{school.logo ? <img src={school.logo} alt="" /> : <BookOpen size={21} />}</div>
-          <div className="school-sidebar-brand-copy"><b>{appearance.title}<span>.</span></b><small>{appearance.subtitle}</small></div>
+          <div className="school-sidebar-brand-copy"><b>{appearance.title}<span>.</span></b></div>
           <button type="button" className="school-sidebar-toggle" onClick={toggleSidebar} aria-label={collapsed ? 'Buka sidebar penuh' : 'Minimalkan sidebar'} aria-expanded={!collapsed}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </button>
@@ -442,7 +433,6 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
             </button>
             {profileOpen && <div className="school-profile-dropdown" role="menu">
               <div><b>{profile.name}</b><span>{profile.email}</span></div>
-              {profileLoading && <small className="school-profile-loading">Memuat profil...</small>}
               {profileError && <p className="school-profile-error" role="alert">{profileError}</p>}
               <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); setProfileEditorOpen(true); }}><Pencil size={15} />Edit Profil</button>
               <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); onLogout(); }}><LogOut size={15} />Keluar</button>
@@ -522,11 +512,15 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
             ) : active === 'Denda' ? (
               <SchoolFinesPage rights={activeRights} />
             ) : active === 'Booking Buku' ? (
-              <SchoolReservationsPage rights={activeRights} role={role} account={profile} />
+              <SchoolPageErrorBoundary pageLabel="Halaman Booking Buku">
+                <SchoolReservationsPage rights={activeRights} role={role} account={profile} />
+              </SchoolPageErrorBoundary>
             ) : active === 'Jadwal Literasi' ? (
               <SchoolLiteracySchedulePage rights={activeRights} role={role} />
             ) : active === 'Ulasan & Rating' ? (
-              <SchoolReviewsPage rights={activeRights} role={role} />
+              <SchoolPageErrorBoundary pageLabel="Halaman Ulasan & Rating">
+                <SchoolReviewsPage rights={activeRights} role={role} />
+              </SchoolPageErrorBoundary>
             ) : active === 'Pengumuman' ? (
               <SchoolAnnouncementsPage rights={activeRights} role={role} />
             ) : active === 'Bantuan & Tiket Kendala' ? (
