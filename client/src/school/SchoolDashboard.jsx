@@ -93,7 +93,7 @@ export default function SchoolDashboard({ account }) {
       <section className="library-dashboard-grid">
         <article className="library-panel">
           <div className="library-panel-heading">
-            <div><span className="library-eyebrow">PENGADAAN</span><h2>Usulan buku terbaru</h2></div>
+            <div><h2>Usulan buku terbaru</h2></div>
             <ClipboardList size={18} />
           </div>
           {recentProcurements.length ? (
@@ -113,7 +113,7 @@ export default function SchoolDashboard({ account }) {
 
         <article className="library-panel">
           <div className="library-panel-heading">
-            <div><span className="library-eyebrow">INVENTARIS</span><h2>Ketersediaan per koleksi</h2></div>
+            <div><h2>Ketersediaan per koleksi</h2></div>
             <CalendarDays size={18} />
           </div>
           {categories.length ? (

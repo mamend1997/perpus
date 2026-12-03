@@ -97,13 +97,18 @@
 .literacy-week-event .literacy-status { justify-self: start; font-size: 8px; }
 .literacy-day-empty { padding: 8px 0; color: #b1bac8; text-align: center; font-size: 11px; }
 
-.literacy-modal-backdrop { position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: #17203380; animation: literacy-fade 140ms ease-out; }
+.literacy-modal-backdrop { position: fixed; z-index: 1300; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: #17203380; animation: literacy-fade 140ms ease-out; }
 @keyframes literacy-fade { from { opacity: 0; } to { opacity: 1; } }
-.literacy-modal { width: min(660px, 100%); max-height: min(92vh, 850px); overflow: auto; border-radius: 13px; background: #fff; box-shadow: 0 24px 70px #11182740; animation: literacy-rise 170ms ease-out; }
+.literacy-modal-backdrop.is-closing { animation: literacy-fade-out 170ms ease-in forwards; }
+@keyframes literacy-fade-out { to { opacity: 0; } }
+.literacy-modal { width: min(660px, 100%); max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 13px; background: #fff; box-shadow: 0 24px 70px #11182740; animation: literacy-rise 170ms ease-out; }
 @keyframes literacy-rise { from { opacity: .75; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.literacy-modal-header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 17px 20px; border-bottom: 1px solid var(--literacy-line); background: #fff; }
+.literacy-modal.is-closing { animation: literacy-fall 170ms ease-in forwards; }
+@keyframes literacy-fall { to { opacity: 0; transform: translateY(8px); } }
+.literacy-modal-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 17px 20px; border-bottom: 1px solid var(--literacy-line); background: #fff; }
 .literacy-modal-header h2 { margin: 3px 0 0; font-size: 17px; }
-.literacy-form { display: grid; gap: 15px; padding: 17px 20px 20px; }
+.literacy-form { min-height: 0; display: flex; flex: 1 1 auto; flex-direction: column; overflow: hidden; }
+.literacy-form-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 15px; padding: 17px 20px; }
 .literacy-type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 9px; background: #f1f4f8; }
 .literacy-type-switch button { min-height: 34px; border: 0; border-radius: 7px; background: transparent; color: #69758a; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .literacy-type-switch button.active { background: linear-gradient(110deg, var(--literacy-orange), var(--literacy-blue)); color: #fff; box-shadow: 0 3px 8px #3b82f628; }
@@ -117,9 +122,9 @@
 .literacy-field textarea { resize: vertical; }
 .literacy-field input:focus,
 .literacy-field select:focus,
-.literacy-field textarea:focus { border-color: var(--literacy-blue); box-shadow: 0 0 0 3px #3b82f61a; }
+.literacy-field textarea:focus { border-color: var(--literacy-blue); box-shadow: 0 0 0 3px #f973161c, 0 0 0 5px #3b82f61a; }
 .literacy-alert { margin: 0; padding: 9px 11px; border: 1px solid #fed7aa; border-radius: 7px; background: #fff7ed; color: #a7440a; font-size: 10px; line-height: 1.5; }
-.literacy-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 3px; }
+.literacy-form-actions { flex: 0 0 auto; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 17px; border-top: 1px solid var(--literacy-line); background: #fff; }
 
 @media (max-width: 760px) {
   .literacy-page { gap: 13px; }
@@ -138,8 +143,10 @@
   .literacy-form-grid { grid-template-columns: 1fr; }
   .literacy-field-wide { grid-column: auto; }
   .literacy-modal-backdrop { align-items: end; padding: 0; }
-  .literacy-modal { width: 100%; max-height: 94vh; border-radius: 14px 14px 0 0; }
-  .literacy-modal-header, .literacy-form { padding-left: 15px; padding-right: 15px; }
+  .literacy-modal { width: 100%; max-height: 90vh; max-height: 90dvh; border-radius: 14px 14px 0 0; }
+  .literacy-modal-header { padding-left: 15px; padding-right: 15px; }
+  .literacy-form-scroll { padding: 15px; }
+  .literacy-form-actions { padding: 11px 15px max(14px, env(safe-area-inset-bottom)); }
   .literacy-page-heading { gap: 8px; }
   .literacy-page-heading > .literacy-button { min-height: 35px; gap: 5px; }
 }
