@@ -127,6 +127,10 @@
 }
 
 .school-app-shell .school-nav-children {
+  border-left-color: transparent;
+}
+
+.school-app-shell .school-nav-children.is-open {
   border-left-color: #ffffff70;
 }
 
@@ -264,12 +268,37 @@
 .school-nav-group > svg:last-child {
   margin-left: auto;
   color: #ffffffbd;
+  transform: rotate(-90deg);
+  transition: transform 220ms ease;
+}
+
+.school-nav-group[aria-expanded="true"] > svg:last-child {
+  transform: rotate(0deg);
 }
 
 .school-nav-children {
-  margin: 1px 0 7px 10px;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 1px 0 0 10px;
+  border-left: 1px solid transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 260ms ease, margin-bottom 260ms ease, opacity 180ms ease, border-color 180ms ease, visibility 0s linear 260ms;
+}
+
+.school-nav-children.is-open {
+  grid-template-rows: 1fr;
+  margin-bottom: 7px;
+  border-left-color: #e8edf3;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.school-nav-children-inner {
+  min-height: 0;
+  overflow: hidden;
   padding-left: 9px;
-  border-left: 1px solid #e8edf3;
 }
 
 .school-nav-child {
@@ -343,7 +372,12 @@
   margin: 11px 0 5px;
   color: #19243a;
   font-size: 23px;
+  font-weight: 700;
   letter-spacing: -0.5px;
+}
+
+.school-page-content h1 {
+  font-weight: 700;
 }
 
 .library-welcome p,
@@ -1395,8 +1429,7 @@
 }
 
 .school-app-shell .school-topbar-left > div { gap: 3px; }
-.school-app-shell .school-topbar-left span { color: #929bad; font-size: 10px; }
-.school-app-shell .school-topbar-left b { color: #26334b; font-size: 15px; }
+.school-app-shell .school-topbar-left b { color: #26334b; font-size: 15px; font-weight: 700; }
 .school-app-shell .school-profile-trigger.school-avatar-only { background: #fff4e9; }
 .school-app-shell .school-profile-trigger.school-avatar-only:hover,
 .school-app-shell .school-profile-trigger.school-avatar-only[aria-expanded="true"] { background: #fff1e5; }

@@ -19,6 +19,7 @@
 
 .literacy-page-heading h1,
 .literacy-week-heading h2 { margin: 3px 0 0; color: var(--literacy-ink); font-size: 23px; }
+.literacy-page-heading h1 { font-weight: 700; }
 .literacy-page-heading p { margin: 6px 0 0; color: var(--literacy-muted); font-size: 13px; }
 .literacy-eyebrow { color: #78859b; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
 .literacy-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; }

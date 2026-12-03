@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, X } from 'lucide-react';
 import SchoolDashboard from './SchoolDashboard.jsx';
 import SchoolModulePage from './SchoolModulePage.jsx';
 import SchoolMasterDataPage from './SchoolMasterDataPage.jsx';
@@ -125,11 +125,7 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   const [permissionsError, setPermissionsError] = useState('');
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('school-sidebar-collapsed') === 'true');
   const [hoverExpanded, setHoverExpanded] = useState(false);
-  const [expandedSections, setExpandedSections] = useState({
-    'Data Buku': true,
-    'Sirkulasi Buku': true,
-    'Master Data': true,
-  });
+  const [expandedSections, setExpandedSections] = useState({});
   const profileMenuRef = useRef(null);
   const school = account.school || {};
   const schoolName = school.name || 'Sekolah';
@@ -307,6 +303,9 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   }, [role, permissions, school.name, school.logo, school.npsn]);
 
   function selectMenu(label) {
+    const activeParent = visibleNavigation.flatMap((section) => section.items)
+      .find((item) => item.children?.some((child) => child.label === label))?.label;
+    if (activeParent) setExpandedSections({ [activeParent]: true });
     setActive(label);
     setMobileOpen(false);
   }
@@ -317,7 +316,6 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
     )));
     const destination = menuItems.find((item) => item.label === label);
     if (!destination) return;
-    if (destination.parent) setExpandedSections((sections) => ({ ...sections, [destination.parent]: true }));
     setGuideTarget(label);
     selectMenu(label);
   }
@@ -359,7 +357,15 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
   }
 
   function toggleSection(label) {
-    setExpandedSections((sections) => ({ ...sections, [label]: !sections[label] }));
+    const activeParent = visibleNavigation.flatMap((section) => section.items)
+      .find((item) => item.children?.some((child) => child.label === active))?.label;
+    setExpandedSections((sections) => {
+      const preserveActiveParent = activeParent && activeParent !== label && sections[activeParent]
+        ? { [activeParent]: true }
+        : {};
+      if (sections[label]) return preserveActiveParent;
+      return { ...preserveActiveParent, [label]: true };
+    });
   }
 
   function toggleSidebar() {
@@ -396,16 +402,18 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
                 && <p>{section.section}</p>}
               {section.items.map(({ label, icon: Icon, children }) => children ? (
                 <div className="school-nav-parent" key={label}>
-                  <button type="button" title={collapsed && !hoverExpanded ? label : undefined} className={`school-nav-item school-nav-group ${children.some((child) => child.label === active) ? 'selected' : ''}`} aria-expanded={Boolean(expandedSections[label])} onClick={() => toggleSection(label)}>
-                    <Icon size={17} /><span>{label}</span>{expandedSections[label] ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                  <button type="button" title={collapsed && !hoverExpanded ? label : undefined} className={`school-nav-item school-nav-group ${children.some((child) => child.label === active) ? 'selected' : ''}`} aria-expanded={Boolean(expandedSections[label])} aria-controls={`school-nav-children-${label.toLowerCase().replaceAll(' ', '-')}`} onClick={() => toggleSection(label)}>
+                    <Icon size={17} /><span>{label}</span><ChevronDown size={14} />
                   </button>
-                  {expandedSections[label] && <div className="school-nav-children">
-                    {children.map(({ label: childLabel, icon: ChildIcon }) => (
-                      <button type="button" key={childLabel} data-guide-menu={childLabel} title={collapsed && !hoverExpanded ? childLabel : undefined} onClick={() => selectMenu(childLabel)} className={`school-nav-item school-nav-child ${active === childLabel ? 'selected' : ''} ${guideTarget === childLabel ? 'ai-guide-highlight' : ''}`}>
-                        <ChildIcon size={15} /><span>{childLabel}</span>
-                      </button>
-                    ))}
-                  </div>}
+                  <div id={`school-nav-children-${label.toLowerCase().replaceAll(' ', '-')}`} className={`school-nav-children${expandedSections[label] ? ' is-open' : ''}`} aria-hidden={!expandedSections[label]}>
+                    <div className="school-nav-children-inner">
+                      {children.map(({ label: childLabel, icon: ChildIcon }) => (
+                        <button type="button" key={childLabel} data-guide-menu={childLabel} title={collapsed && !hoverExpanded ? childLabel : undefined} onClick={() => selectMenu(childLabel)} className={`school-nav-item school-nav-child ${active === childLabel ? 'selected' : ''} ${guideTarget === childLabel ? 'ai-guide-highlight' : ''}`}>
+                          <ChildIcon size={15} /><span>{childLabel}</span>
+                        </button>
+                      ))}
+                    </div>
+                    </div>
                 </div>
               ) : (
                 <button type="button" key={label} data-guide-menu={label} title={collapsed && !hoverExpanded ? label : undefined} onClick={() => selectMenu(label)} className={`school-nav-item ${active === label ? 'selected' : ''} ${guideTarget === label ? 'ai-guide-highlight' : ''}`}>
@@ -424,7 +432,7 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
         <header className="school-topbar">
           <div className="school-topbar-left">
             <button type="button" className="school-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Buka menu sekolah"><Menu size={20} /></button>
-            <div><span>{schoolName}</span><b>{active}</b></div>
+            <div><b>{schoolName}</b></div>
           </div>
           <div className="school-profile-menu" ref={profileMenuRef}>
             <button type="button" className="school-profile-trigger school-avatar-only" aria-label={`Profil ${profile.name}`} aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => setProfileOpen((open) => !open)}>
