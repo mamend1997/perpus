@@ -40,14 +40,12 @@ export default function SchoolBookActivityPage() {
   return (
     <div className="library-module-page book-activity-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">AUDIT PERPUSTAKAAN</span>
         <h1>Log Aktivitas</h1>
-        <p>Riwayat perubahan data, login, dan halaman yang dibuka pengguna sekolah.</p>
       </header>
       {error && <div className="library-error" role="alert">{error}</div>}
       <section className="library-panel book-activity-panel">
         <div className="library-panel-heading">
-          <div><span className="library-eyebrow">AKTIVITAS SEKOLAH</span><h2>Riwayat Aktivitas</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} aktivitas</p></div>
+          <div><h2>Riwayat Aktivitas</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} aktivitas</p></div>
           <Activity size={19} />
         </div>
         <div className="master-table-scroll">

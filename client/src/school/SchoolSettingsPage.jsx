@@ -508,9 +508,7 @@ export default function SchoolSettingsPage({ onMobileNavbarSettingsSaved }) {
   return (
     <div className="library-module-page school-settings-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">ADMINISTRASI SEKOLAH</span>
         <h1>Pengaturan</h1>
-        <p>Kelola akun, hak akses, aturan perpustakaan, dan perlindungan data sekolah.</p>
       </header>
 
       <div className="school-settings-tabs" role="tablist" aria-label="Bagian pengaturan">

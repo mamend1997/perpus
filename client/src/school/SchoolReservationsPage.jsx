@@ -230,9 +230,7 @@ export default function SchoolReservationsPage({ rights, role, account }) {
   return (
     <div className="library-module-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">LAYANAN PERPUSTAKAAN</span>
         <h1>Booking Buku</h1>
-        <p>Ajukan booking buku dan pantau status antreannya.</p>
       </header>
 
       {notice && <div className="master-message master-message-success" role="status"><Check size={15} />{notice}</div>}
@@ -326,7 +324,7 @@ export default function SchoolReservationsPage({ rights, role, account }) {
 
       <section className="library-panel loan-table-panel">
         <div className="catalog-table-heading">
-          <div><h2>Daftar Booking</h2><p>{pagination.total} booking tercatat{selectedReservationIds.size ? ` · ${selectedReservationIds.size} dipilih` : ''}</p></div>
+          <div><h2>Daftar Booking</h2></div>
         </div>
         <div className="loan-table-scroll">
           <table className="loan-table">

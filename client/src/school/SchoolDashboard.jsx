@@ -57,7 +57,6 @@ export default function SchoolDashboard({ account }) {
     <div className="library-dashboard">
       <section className="library-welcome">
         <div>
-          <span className="library-eyebrow"><i /> DASHBOARD PERPUSTAKAAN</span>
           <h1>Selamat datang, {account.name}</h1>
           <p>Ringkasan koleksi dan aktivitas perpustakaan {dashboard?.school?.name || account.school?.name || 'Sekolah'}.</p>
         </div>
@@ -132,7 +131,6 @@ export default function SchoolDashboard({ account }) {
         </article>
       </section>
 
-      <p className="library-dashboard-footnote"><Activity size={13} /> Statistik diperbarui setiap kali dashboard dimuat.</p>
     </div>
   );
 }

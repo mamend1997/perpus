@@ -239,9 +239,7 @@ export default function SchoolCirculationAnalyticsPage({ rights, schoolName, sch
     <div className="library-module-page circulation-analytics-page">
       <header className="library-module-heading circulation-analytics-heading">
         <div>
-          <span className="library-eyebrow">SIRKULASI BUKU</span>
           <h1>Analitik Sirkulasi</h1>
-          <p>Ringkasan peminjaman, pengembalian, denda, dan aktivitas anggota perpustakaan.</p>
         </div>
         <div className="circulation-report-actions">
           <button type="button" className="master-button master-button-light" disabled={!analytics || loading || exporting} onClick={handleExcelExport}>
@@ -293,7 +291,7 @@ export default function SchoolCirculationAnalyticsPage({ rights, schoolName, sch
 
       <section className="circulation-charts-grid">
         <article className="library-panel circulation-chart-panel circulation-trend-panel">
-          <div className="library-panel-heading"><div><span className="library-eyebrow">AKTIVITAS</span><h2>Tren Peminjaman &amp; Pengembalian</h2></div></div>
+          <div className="library-panel-heading"><div><h2>Tren Peminjaman &amp; Pengembalian</h2></div></div>
           {analytics?.trend.length ? (
             <div className="circulation-chart">
               <ResponsiveContainer width="100%" height="100%">
@@ -312,7 +310,7 @@ export default function SchoolCirculationAnalyticsPage({ rights, schoolName, sch
         </article>
 
         <article className="library-panel circulation-chart-panel">
-          <div className="library-panel-heading"><div><span className="library-eyebrow">KOLEKSI</span><h2>Kategori Terfavorit</h2></div></div>
+          <div className="library-panel-heading"><div><h2>Kategori Terfavorit</h2></div></div>
           {analytics?.topCollections.length ? (
             <div className="circulation-chart circulation-donut-chart">
               <ResponsiveContainer width="100%" height="100%">
@@ -330,7 +328,7 @@ export default function SchoolCirculationAnalyticsPage({ rights, schoolName, sch
       </section>
 
       <section className="library-panel circulation-members-panel">
-        <div className="library-panel-heading"><div><span className="library-eyebrow">ANGGOTA</span><h2>Peminjam Teraktif</h2></div><span className="circulation-top-count">Top {analytics?.topMembers.length || 0}</span></div>
+        <div className="library-panel-heading"><div><h2>Peminjam Teraktif</h2></div><span className="circulation-top-count">Top {analytics?.topMembers.length || 0}</span></div>
         <div className="master-table-scroll">
           <table className="master-table circulation-members-table">
             <thead><tr><th>No</th><th>Nama Anggota</th><th>Role</th><th>Jumlah Peminjaman</th></tr></thead>

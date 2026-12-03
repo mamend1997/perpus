@@ -598,9 +598,7 @@ export default function SchoolLoansPage({ rights, role, account }) {
   return (
     <div className="library-module-page loans-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">SIRKULASI BUKU</span>
         <h1>Peminjaman</h1>
-        <p>Catat transaksi pinjam, pantau tenggat, dan proses pengembalian eksemplar.</p>
       </header>
 
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
@@ -631,12 +629,11 @@ export default function SchoolLoansPage({ rights, role, account }) {
             {canDelete && <button type="button" className="master-button master-button-danger" disabled={!selectedLoanIds.size || deletingLoans} onClick={() => { setDeleteLoansError(''); setDeleteLoansOpen(true); }}><Trash2 size={15} />Hapus Terpilih ({selectedLoanIds.size})</button>}
           </div>
         </div>
-        <div className="loan-policy-note"><Clock3 size={14} />Durasi pinjam {loanDurationDays} hari <span>·</span> Denda {currencyFormat.format(finePerDay)} per hari keterlambatan</div>
       </section>
 
       <section className="library-panel loan-table-panel">
         <div className="catalog-table-heading">
-          <div><span className="library-eyebrow">DAFTAR TRANSAKSI</span><h2>Transaksi Peminjaman</h2></div>
+          <div><h2>Transaksi Peminjaman</h2></div>
           <span>{numberFormat.format(pagination.total)} transaksi{selectedLoanIds.size ? ` · ${selectedLoanIds.size} dipilih` : ''}</span>
         </div>
         <div className="loan-table-scroll">

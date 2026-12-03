@@ -482,13 +482,7 @@ export default function SchoolMasterDataPage({ active, type, rights }) {
   return (
     <div className="library-module-page master-data-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">MASTER DATA</span>
         <h1>{active}</h1>
-        <p>{isAgent
-          ? 'Kelola informasi agen pemasok koleksi perpustakaan.'
-          : isAuthor
-            ? 'Kelola nama, biodata, dan status pengarang.'
-            : `Kelola data referensi ${active.toLocaleLowerCase('id-ID')} perpustakaan.`}</p>
       </header>
 
       <section className="master-summary-grid" aria-label="Ringkasan data">

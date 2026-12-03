@@ -427,9 +427,7 @@ export default function SchoolProcurementsPage({ rights, role, requester }) {
   return (
     <div className="library-module-page catalog-page procurements-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">PENGELOLAAN KOLEKSI</span>
         <h1>Pengadaan Buku</h1>
-        <p>Tinjau kebutuhan buku yang diusulkan dan berikan keputusan kepada pemohon.</p>
       </header>
 
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
@@ -484,7 +482,7 @@ export default function SchoolProcurementsPage({ rights, role, requester }) {
 
       <section className="library-panel procurement-table-panel">
         <div className="catalog-table-heading">
-          <div><span className="library-eyebrow">DAFTAR USULAN</span><h2>Usulan Pengadaan</h2></div>
+          <div><h2>Usulan Pengadaan</h2></div>
           <span>{pagination.total.toLocaleString('id-ID')} usulan</span>
         </div>
         <div className="procurement-table-scroll">

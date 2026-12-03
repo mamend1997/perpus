@@ -797,9 +797,7 @@ export default function SchoolBookCatalogPage({ rights, role }) {
   return (
     <div className="library-module-page catalog-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">DATA BUKU</span>
         <h1>Daftar Pustaka</h1>
-        <p>Kelola bibliografi, stok, berkas digital, dan barcode koleksi perpustakaan.</p>
       </header>
 
       {metaError && <div className="library-error" role="alert">{metaError}</div>}
@@ -851,7 +849,7 @@ export default function SchoolBookCatalogPage({ rights, role }) {
 
       <section className="master-data-panel catalog-table-panel">
         <div className="catalog-table-heading">
-          <div><span className="library-eyebrow">KOLEKSI SEKOLAH</span><h2>Katalog Buku</h2></div>
+          <div><h2>Katalog Buku</h2></div>
           <span>{pagination.total} judul</span>
         </div>
         <div className="master-table-scroll catalog-table-scroll">

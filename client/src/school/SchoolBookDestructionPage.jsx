@@ -282,15 +282,13 @@ export default function SchoolBookDestructionPage({ rights }) {
   return (
     <div className="library-module-page book-destruction-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">PENGELOLAAN KOLEKSI</span>
         <h1>Pemusnahan Buku</h1>
-        <p>Catat buku rusak yang dimusnahkan dan perbarui stok katalog secara otomatis.</p>
       </header>
       {success && <div className="book-stock-success" role="status"><Check size={16} />{success}</div>}
       {error && <div className="library-error" role="alert">{error}</div>}
       <section className="library-panel book-destruction-history">
         <div className="library-panel-heading">
-          <div><span className="library-eyebrow">RIWAYAT PEMUSNAHAN</span><h2>Data Pemusnahan</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
+          <div><h2>Data Pemusnahan</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
           <div className="book-destruction-heading-actions">
             {canDelete && <button type="button" className="master-button master-button-danger" disabled={!selectedIds.size || deleting} onClick={() => { setDeleteError(''); setDeleteTarget([...selectedIds]); }}><Trash2 size={15} />Hapus Terpilih ({selectedIds.size})</button>}
             {rights?.edit && <button type="button" className="master-button master-button-primary" onClick={() => { setSuccess(''); setModalOpen(true); }}><Plus size={15} />Tambah Pemusnahan</button>}

@@ -6,13 +6,11 @@ const portalOptions = [
   {
     key: 'check',
     title: 'Cek Buku Publik',
-    description: 'Pengunjung dapat memindai barcode atau mencari judul buku dan melihat ketersediaannya.',
     route: ''
   },
   {
     key: 'booking',
     title: 'Booking Buku',
-    description: 'Anggota masuk dengan akun member untuk mengajukan booking dan jumlah eksemplar.',
     route: '/booking'
   }
 ];
@@ -69,9 +67,7 @@ export default function SchoolPublicPortalPage({ schoolCode }) {
   return (
     <div className="library-module-page public-portal-settings-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">LAYANAN PERPUSTAKAAN</span>
         <h1>Portal Publik</h1>
-        <p>Bagikan tautan dan barcode agar pengunjung dapat memeriksa koleksi atau membuat booking.</p>
       </header>
       {error && <div className="library-error" role="alert">{error}</div>}
       {!schoolCode && <div className="library-error" role="alert">Kode sekolah belum tersedia. Muat ulang profil sekolah lalu coba kembali.</div>}
@@ -80,7 +76,7 @@ export default function SchoolPublicPortalPage({ schoolCode }) {
           <article className="library-panel public-portal-share-card" key={portal.key}>
             <div className="public-portal-share-copy">
               <span className="public-portal-share-icon"><QrCode size={20} /></span>
-              <div><h2>{portal.title}</h2><p>{portal.description}</p></div>
+              <div><h2>{portal.title}</h2></div>
             </div>
             <div className="public-portal-qr">
               {qrImages[portal.key]

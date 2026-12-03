@@ -125,16 +125,14 @@ export default function SchoolRackTransfersPage({ rights }) {
   return (
     <div className="library-module-page rack-transfers-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">PENGELOLAAN KOLEKSI</span>
         <h1>Pindah Rak</h1>
-        <p>Atur lokasi eksemplar yang tersedia, dengan riwayat perpindahan setiap buku.</p>
       </header>
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
       {error && <div className="library-error" role="alert">{error}</div>}
       {!canEdit && <div className="book-stock-readonly" role="note">Akun Anda hanya dapat melihat riwayat perpindahan rak.</div>}
 
       <form className="library-panel rack-transfer-form" onSubmit={submit}>
-        <div className="library-panel-heading"><div><span className="library-eyebrow">TRANSAKSI LOKASI</span><h2>Data pemindahan buku</h2></div><ArrowRightLeft size={19} /></div>
+        <div className="library-panel-heading"><div><h2>Data pemindahan buku</h2></div><ArrowRightLeft size={19} /></div>
         <div className="rack-transfer-grid">
           <label className="rack-transfer-book-field">
             Cari nama buku atau scan barcode
@@ -174,7 +172,6 @@ export default function SchoolRackTransfersPage({ rights }) {
             <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Catatan pemindahan" disabled={!canEdit} />
           </label>
         </div>
-        {racks.length < 2 && <p className="rack-transfer-empty-note">Tambahkan minimal dua rak aktif melalui menu Master Data → Rak.</p>}
         {canEdit && <footer className="rack-transfer-actions">
           <button type="submit" className="master-button master-button-primary" disabled={saving || !selectedBook || !fromRackId || !toRackId || !quantity || maximumQuantity < 1}>
             {saving ? <><LoaderCircle size={15} className="book-stock-spinner" />Memindahkan...</> : <><ArrowRightLeft size={15} />Pindahkan Buku</>}

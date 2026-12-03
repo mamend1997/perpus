@@ -225,9 +225,7 @@ export default function SchoolFinesPage({ rights }) {
   return (
     <div className="library-module-page fines-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">SIRKULASI BUKU</span>
         <h1>Denda</h1>
-        <p>Pantau keterlambatan, catat pembayaran tunai, dan lihat riwayat penerimaan kas.</p>
       </header>
 
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
@@ -251,7 +249,7 @@ export default function SchoolFinesPage({ rights }) {
 
       <section className="library-panel loan-table-panel">
         <div className="catalog-table-heading">
-          <div><span className="library-eyebrow">DAFTAR PEMBAYARAN</span><h2>Denda Keterlambatan</h2></div>
+          <div><h2>Denda Keterlambatan</h2></div>
           <span>{numberFormat.format(pagination.total)} transaksi{selectedFineIds.size ? ` · ${selectedFineIds.size} dipilih` : ''}</span>
         </div>
         <div className="loan-table-scroll">

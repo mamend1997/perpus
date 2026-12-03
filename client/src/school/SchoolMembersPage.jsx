@@ -408,9 +408,7 @@ export default function SchoolMembersPage({ rights, schoolIdentity }) {
   return (
     <div className="library-module-page school-members-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">MASTER DATA</span>
         <h1>Member</h1>
-        <p>Kelola siswa yang menjadi member perpustakaan dan data akun loginnya.</p>
       </header>
       {notice && <div className="master-message master-message-success" role="status">{notice}</div>}
       {error && <div className="library-error" role="alert">{error}</div>}

@@ -206,9 +206,7 @@ export default function SchoolAcademicYearsPage({ rights }) {
   return (
     <div className="library-module-page school-academic-years-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">MASTER DATA</span>
         <h1>Tahun Pelajaran</h1>
-        <p>Kelola rentang periode akademik yang dapat digunakan untuk menyaring laporan perpustakaan.</p>
       </header>
       {notice && <div className="master-message master-message-success" role="status"><Check size={15} />{notice}</div>}
       {error && <div className="library-error" role="alert"><span>{error}</span><button type="button" onClick={() => setRefreshKey((value) => value + 1)}><RefreshCw size={14} />Coba lagi</button></div>}
@@ -247,7 +245,7 @@ export default function SchoolAcademicYearsPage({ rights }) {
       {formOpen && createPortal(<div className="master-modal-backdrop academic-year-form-backdrop">
         <section className="master-modal academic-year-form-modal" role="dialog" aria-modal="true" aria-labelledby="academic-year-form-title">
           <header className="master-modal-heading">
-            <div><span className="library-eyebrow">MASTER DATA</span><h2 id="academic-year-form-title">{editingYear ? 'Edit Tahun Pelajaran' : 'Tambah Tahun Pelajaran'}</h2></div>
+            <div><h2 id="academic-year-form-title">{editingYear ? 'Edit Tahun Pelajaran' : 'Tambah Tahun Pelajaran'}</h2></div>
             <button type="button" className="master-icon-button" onClick={closeForm} disabled={saving || promotionPreviewLoading} aria-label="Tutup form"><X size={17} /></button>
           </header>
           <form onSubmit={submit}>

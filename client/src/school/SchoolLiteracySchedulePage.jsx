@@ -285,7 +285,7 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
   return (
     <main className="literacy-page">
       <header className="literacy-page-heading">
-        <div><span className="literacy-eyebrow">PROGRAM SEKOLAH</span><h1>Jadwal Literasi</h1><p>Atur kegiatan membaca dan pantau agenda tiap rombel.</p></div>
+        <div><h1>Jadwal Literasi</h1></div>
         {canManage && <button type="button" className="literacy-button primary" onClick={openNewForm}><Plus size={17} />Tambah Jadwal</button>}
       </header>
 

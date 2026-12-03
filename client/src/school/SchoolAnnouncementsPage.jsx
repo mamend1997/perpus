@@ -228,9 +228,8 @@ export default function SchoolAnnouncementsPage({ rights, role }) {
   return (
     <div className="library-module-page school-announcements-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">LAYANAN PERPUSTAKAAN</span>
         <h1>Pengumuman</h1>
-        <p>{isStaff ? 'Kelola informasi layanan dan jadwalkan publikasi untuk warga sekolah.' : 'Informasi terbaru dari perpustakaan sekolah.'}</p>
+        {!isStaff && <p>Informasi terbaru dari perpustakaan sekolah.</p>}
       </header>
       {notice && <div className="master-message master-message-success" role="status"><Check size={15} />{notice}</div>}
       {error && <div className="library-error" role="alert">{error}</div>}

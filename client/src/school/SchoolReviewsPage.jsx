@@ -238,9 +238,7 @@ export default function SchoolReviewsPage({ rights, role }) {
   return (
     <div className="library-module-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">LAYANAN PERPUSTAKAAN</span>
         <h1>Ulasan &amp; Rating</h1>
-        <p>Bagikan pengalaman membaca dan lihat ulasan buku dari anggota sekolah.</p>
       </header>
 
       {notice && <div className="master-message master-message-success" role="status"><Check size={15} />{notice}</div>}
@@ -353,7 +351,7 @@ export default function SchoolReviewsPage({ rights, role }) {
 
       <section className="library-panel loan-table-panel">
         <div className="catalog-table-heading">
-          <div><h2>{isMember ? 'Ulasan Anggota' : 'Moderasi Ulasan'}</h2><p>{pagination.total} ulasan ditemukan{selectedReviewIds.size ? ` · ${selectedReviewIds.size} dipilih` : ''}</p></div>
+          <div><h2>{isMember ? 'Ulasan Anggota' : 'Moderasi Ulasan'}</h2></div>
         </div>
         <div className="loan-table-scroll">
           <table className="loan-table">

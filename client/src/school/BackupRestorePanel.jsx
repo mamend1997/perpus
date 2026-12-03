@@ -164,7 +164,6 @@ export default function BackupRestorePanel({ scope }) {
   return (
     <div className="backup-settings-page">
       <header className="backup-settings-heading">
-        <span className="library-eyebrow">PERLINDUNGAN DATA</span>
         <h2>{isSchool ? 'Backup & Restore Sekolah' : 'Backup & Restore Platform'}</h2>
         <p>{isSchool
           ? 'Cadangkan data sekolah dan file buku. Arsip hanya dapat dipulihkan ke sekolah ini.'
@@ -242,7 +241,6 @@ export default function BackupRestorePanel({ scope }) {
             </button>
           </div>
         </div>
-        <small className="backup-encryption-note">Penyimpanan token memerlukan konfigurasi server <code>SCHOOL_SETTINGS_ENCRYPTION_KEY</code>.</small>
       </form>
     </div>
   );

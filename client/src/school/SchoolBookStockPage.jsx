@@ -350,9 +350,7 @@ export default function SchoolBookStockPage({ rights }) {
   return (
     <div className="library-module-page catalog-page book-stock-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">PENGELOLAAN KOLEKSI</span>
         <h1>Tambah Stok Buku</h1>
-        <p>Tambahkan eksemplar pada judul yang sudah terdaftar di katalog perpustakaan.</p>
       </header>
 
       {submitError && <div className="library-error" role="alert">{submitError}</div>}
@@ -362,7 +360,7 @@ export default function SchoolBookStockPage({ rights }) {
       <div className="book-stock-layout">
         <form className="library-panel book-stock-form" onSubmit={submit}>
           <div className="library-panel-heading">
-            <div><span className="library-eyebrow">FORM STOK MASUK</span><h2>Data penambahan stok</h2></div>
+            <div><h2>Data penambahan stok</h2></div>
             <PackagePlus size={19} />
           </div>
 
@@ -475,7 +473,6 @@ export default function SchoolBookStockPage({ rights }) {
                   </div>
                 )}
               </div>
-              <small>Gunakan tombol scan atau cari berdasarkan nama, kode, maupun nomor induk.</small>
             </div>
 
             {selectedBook && (
@@ -563,7 +560,6 @@ export default function SchoolBookStockPage({ rights }) {
             <div className="book-stock-empty">
               <div className="book-stock-summary-icon"><PackagePlus size={21} /></div>
               <b>Belum ada buku dipilih</b>
-              <span>Cari judul buku untuk melihat jumlah stok dan ringkasan penambahan.</span>
             </div>
           )}
         </aside>
@@ -571,7 +567,7 @@ export default function SchoolBookStockPage({ rights }) {
 
       <section className="library-panel book-stock-history">
         <div className="library-panel-heading book-stock-history-heading">
-          <div><span className="library-eyebrow">RIWAYAT TRANSAKSI</span><h2>Riwayat Stok</h2><p>{Number(historyPagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
+          <div><h2>Riwayat Stok</h2><p>{Number(historyPagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
           {canDelete && <button
             type="button"
             className="master-button procurement-delete-selected"

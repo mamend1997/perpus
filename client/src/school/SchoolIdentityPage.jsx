@@ -165,11 +165,7 @@ export default function SchoolIdentityPage({ rights, onSaved, mode = 'identity' 
   return (
     <div className="library-module-page school-identity-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">MASTER DATA</span>
         <h1>{isLetterhead ? 'Kop Sekolah' : 'Identitas Sekolah'}</h1>
-        <p>{isLetterhead
-          ? 'Atur identitas dan pratinjau kop yang digunakan pada cetak laporan perpustakaan.'
-          : 'Kelola informasi resmi sekolah dan logo yang digunakan pada layanan perpustakaan.'}</p>
       </header>
 
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
@@ -199,7 +195,7 @@ export default function SchoolIdentityPage({ rights, onSaved, mode = 'identity' 
         {!isLetterhead && <>
         <div className="school-identity-section-heading">
           <span className="school-identity-section-icon"><Building2 size={18} /></span>
-          <div><h2>Informasi Sekolah</h2><p>Data ini akan digunakan sebagai identitas perpustakaan sekolah.</p></div>
+          <div><h2>Informasi Sekolah</h2></div>
         </div>
         <div className="school-identity-grid">
           <label>Nama Sekolah
@@ -215,7 +211,6 @@ export default function SchoolIdentityPage({ rights, onSaved, mode = 'identity' 
               <option value="SMP">SMP</option><option value="MTs">MTs</option>
               <option value="SMA">SMA</option><option value="MA">MA</option><option value="SMK">SMK</option>
             </select>
-            <small>Jenjang ini menentukan urutan kelas dan tingkat akhir saat kenaikan kelas.</small>
           </label>
           <label><span><Phone size={13} />No. Telepon Sekolah</span>
             <input type="tel" name="phone" value={identity.phone} onChange={updateField} maxLength={30} disabled={!canEdit || saving || loading || !loaded} />

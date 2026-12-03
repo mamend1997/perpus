@@ -809,9 +809,7 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
   return (
     <div className="library-module-page school-students-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">MASTER DATA</span>
         <h1>Data Siswa &amp; Rombel</h1>
-        <p>Kelola data siswa dan kelompokkan berdasarkan kelas. Siswa dapat ditambahkan sebagai member secara terpisah.</p>
       </header>
       {notice && <div className="master-message master-message-success" role="status">{notice}</div>}
       {error && <div className="library-error" role="alert">{error}</div>}

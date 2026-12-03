@@ -298,9 +298,7 @@ export default function SchoolReportsPage({ rights }) {
   return (
     <div className="library-module-page school-reports-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">ANALISIS PERPUSTAKAAN</span>
         <h1>Laporan Perpustakaan</h1>
-        <p>Pratinjau dan ekspor laporan sirkulasi, denda, kunjungan, inventaris, dan riwayat stok.</p>
       </header>
       {error && <div className="library-error" role="alert">{error}</div>}
 

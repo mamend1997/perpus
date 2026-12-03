@@ -426,9 +426,7 @@ export default function SchoolBookItemsPage({ rights, schoolName }) {
   return (
     <div className="library-module-page catalog-page book-items-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">PENGELOLAAN KOLEKSI FISIK</span>
         <h1>Eksemplar Buku</h1>
-        <p>Kelola serial number, status, dan kondisi setiap salinan fisik di perpustakaan.</p>
       </header>
 
       {notice && <div className="book-stock-success" role="status"><Check size={16} />{notice}</div>}
@@ -527,7 +525,7 @@ export default function SchoolBookItemsPage({ rights, schoolName }) {
 
       <section className="library-panel book-items-table-panel">
         <div className="catalog-table-heading">
-          <div><span className="library-eyebrow">DAFTAR FISIK</span><h2>Data Eksemplar</h2></div>
+          <div><h2>Data Eksemplar</h2></div>
           <span>{pagination.total.toLocaleString('id-ID')} eksemplar</span>
         </div>
         <div className="book-items-table-scroll">

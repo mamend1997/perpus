@@ -375,9 +375,7 @@ export default function SchoolVisitorsPage({ rights, role, account, schoolName, 
   return (
     <div className="library-module-page visitors-page">
       <header className="library-module-heading">
-        <span className="library-eyebrow">LAYANAN PERPUSTAKAAN</span>
         <h1>Buku Tamu Digital</h1>
-        <p>Catat kunjungan dengan cepat dan pantau rekap aktivitas pengunjung perpustakaan.</p>
       </header>
 
       <div className="visitor-tabs" role="tablist" aria-label="Buku tamu">
@@ -393,7 +391,7 @@ export default function SchoolVisitorsPage({ rights, role, account, schoolName, 
         <section className="visitor-kiosk-panel">
           <div className="visitor-kiosk-heading">
             <span className="visitor-kiosk-icon"><Users size={22} /></span>
-            <div><span className="library-eyebrow">CHECK-IN MANDIRI</span><h2>Selamat datang di perpustakaan</h2><p>Masukkan NIS/NISN atau scan barcode kartu pelajar.</p></div>
+            <div><h2>Selamat datang di perpustakaan</h2></div>
           </div>
           {successVisit && <div className="visitor-welcome-card" role="status" aria-live="polite">
             <span className="visitor-welcome-check"><Check size={23} /></span>
