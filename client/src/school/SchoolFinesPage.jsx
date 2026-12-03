@@ -248,10 +248,6 @@ export default function SchoolFinesPage({ rights }) {
       </section>
 
       <section className="library-panel loan-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Denda Keterlambatan</h2></div>
-          <span>{numberFormat.format(pagination.total)} transaksi{selectedFineIds.size ? ` · ${selectedFineIds.size} dipilih` : ''}</span>
-        </div>
         <div className="loan-table-scroll">
           <table className="loan-table fine-table">
             <thead>

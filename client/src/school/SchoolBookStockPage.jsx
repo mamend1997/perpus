@@ -567,7 +567,7 @@ export default function SchoolBookStockPage({ rights }) {
 
       <section className="library-panel book-stock-history">
         <div className="library-panel-heading book-stock-history-heading">
-          <div><h2>Riwayat Stok</h2><p>{Number(historyPagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
+          <div><h2>Riwayat Stok</h2></div>
           {canDelete && <button
             type="button"
             className="master-button procurement-delete-selected"
@@ -613,9 +613,10 @@ export default function SchoolBookStockPage({ rights }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {historyPagination.totalPages ? historyPage : 0} dari {Math.max(1, historyPagination.totalPages || 0)}</span>
+          <span>Menampilkan {history.length ? (historyPage - 1) * stockHistoryPageSize + 1 : 0}–{Math.min(historyPage * stockHistoryPageSize, historyPagination.total)} dari {Number(historyPagination.total || 0).toLocaleString('id-ID')} transaksi</span>
           <div>
             <button type="button" className="master-icon-button" disabled={historyLoading || historyPage <= 1} onClick={() => setHistoryPage((value) => Math.max(1, value - 1))} aria-label="Riwayat halaman sebelumnya">‹</button>
+            <span>Halaman {historyPagination.totalPages ? historyPage : 0} dari {Math.max(1, historyPagination.totalPages || 0)}</span>
             <button type="button" className="master-icon-button" disabled={historyLoading || historyPage >= historyPagination.totalPages} onClick={() => setHistoryPage((value) => value + 1)} aria-label="Riwayat halaman berikutnya">›</button>
           </div>
         </footer>

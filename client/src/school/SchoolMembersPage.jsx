@@ -418,7 +418,6 @@ export default function SchoolMembersPage({ rights, schoolIdentity }) {
       </section>
       <section className="master-data-panel member-table-panel">
         <div className="school-settings-panel-heading member-table-heading">
-          <div><h2>Daftar Member</h2><p>{pagination.total.toLocaleString('id-ID')} siswa sebagai member · {selectedIds.length.toLocaleString('id-ID')} dipilih</p></div>
           {canDelete && <div className="member-table-heading-actions">
             <button type="button" className="master-button master-button-light" disabled={!selectedIds.length || loading} onClick={printSelectedMemberCards}>
               <Printer size={15} />Cetak Kartu Terpilih ({selectedIds.length})
@@ -464,6 +463,7 @@ export default function SchoolMembersPage({ rights, schoolIdentity }) {
           </table>
         </div>
         <footer className="master-table-footer">
+          <span>Menampilkan {members.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {pagination.total.toLocaleString('id-ID')} member</span>
           <span>Halaman {pagination.totalPages ? page : 0} dari {pagination.totalPages}</span>
           <div><button type="button" onClick={() => setPage((current) => current - 1)} disabled={page <= 1 || loading}>‹</button>
             <button type="button" onClick={() => setPage((current) => current + 1)} disabled={!pagination.totalPages || page >= pagination.totalPages || loading}>›</button></div>

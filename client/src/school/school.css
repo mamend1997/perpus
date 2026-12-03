@@ -3085,6 +3085,10 @@
 .student-checkbox input { width: 16px; height: 16px; accent-color: #f97316; cursor: pointer; }
 .student-row-actions { display: flex; gap: 5px; }
 .school-class-panel-heading { align-items: center; gap: 12px; }
+.school-class-panel-heading,
+.academic-year-table-actions { justify-content: flex-end; }
+.school-class-panel-heading > .school-class-toolbar-actions { margin-left: auto; }
+.member-table-heading-actions { margin-left: auto; }
 .school-class-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .school-class-level-warning { margin: 0 14px 12px; padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 9px; background: #fff7ed; color: #9a4d10; font-size: 11px; }
 .school-class-checkbox input { width: 16px; height: 16px; margin: 0; accent-color: #f97316; cursor: pointer; }
@@ -3883,7 +3887,7 @@
 .book-destruction-history .library-panel-heading { padding: 16px; }
 .book-destruction-history .library-panel-heading h2 { margin: 0; color: #35415a; font-size: 15px; }
 .book-destruction-history .library-panel-heading p { margin: 5px 0 0; color: #8994a6; font-size: 10px; }
-.book-destruction-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.book-destruction-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .school-app-shell .book-destruction-history .book-destruction-table th { font-size: 13px; }
 .school-app-shell .book-destruction-history .book-destruction-table td { font-size: 14px; line-height: 1.5; }
 .book-destruction-checkbox { width: 40px; text-align: center !important; }

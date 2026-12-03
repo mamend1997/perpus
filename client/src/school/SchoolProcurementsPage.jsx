@@ -481,10 +481,6 @@ export default function SchoolProcurementsPage({ rights, role, requester }) {
       </section>
 
       <section className="library-panel procurement-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Usulan Pengadaan</h2></div>
-          <span>{pagination.total.toLocaleString('id-ID')} usulan</span>
-        </div>
         <div className="procurement-table-scroll">
           <table className="procurement-table">
             <thead>

@@ -840,7 +840,6 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
           {selectedIds.length > 0 && <div className="student-selection-summary" role="status">{selectedIds.length.toLocaleString('id-ID')} siswa dipilih pada halaman ini.</div>}
 
           <section className="master-data-panel student-table-panel">
-            <div className="school-settings-panel-heading"><div><h2>Daftar Siswa</h2><p>{studentCount.toLocaleString('id-ID')} siswa</p></div></div>
             <div className="master-table-scroll">
               <table className="master-table student-table">
                 <thead><tr>{canDelete && <th className="student-checkbox"><input type="checkbox" checked={allVisibleSelected} onChange={(event) => toggleVisibleStudents(event.target.checked)} aria-label="Pilih semua siswa di halaman ini" /></th>}
@@ -863,8 +862,9 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
                 </tbody>
               </table>
             </div>
-            <footer className="catalog-pagination"><span>Halaman {studentTotalPages ? page : 0} dari {Math.max(1, studentTotalPages)}</span><div>
+            <footer className="catalog-pagination"><span>Menampilkan {students.length ? (page - 1) * studentPageSize + 1 : 0}–{Math.min(page * studentPageSize, studentCount)} dari {studentCount.toLocaleString('id-ID')} siswa</span><div>
               <button type="button" className="master-icon-button" disabled={loading || page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} aria-label="Halaman sebelumnya">‹</button>
+              <span>Halaman {studentTotalPages ? page : 0} dari {Math.max(1, studentTotalPages)}</span>
               <button type="button" className="master-icon-button" disabled={loading || page >= studentTotalPages} onClick={() => setPage((value) => value + 1)} aria-label="Halaman berikutnya">›</button>
             </div></footer>
           </section>
@@ -872,7 +872,6 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
       ) : tab === 'classes' ? (
         <section className="master-data-panel student-classes-panel">
           <div className="school-settings-panel-heading school-class-panel-heading">
-            <div><h2>Data Rombel / Kelas</h2><p>Atur kelas dan penetapan siswa sesuai jenjang sekolah.</p></div>
             <div className="school-class-toolbar-actions">
             {canDelete && <button type="button" className="master-button master-button-danger" disabled={!selectedClassIds.length} onClick={() => { setClassDeleteError(''); setClassDeleteTarget('selected'); }}><Trash2 size={15} />Hapus Terpilih ({selectedClassIds.length})</button>}
               {canEdit && <button type="button" className="master-button master-button-primary" onClick={() => setClassEditor({})} disabled={!gradeLevels.length}><Plus size={15} />Tambah Kelas</button>}
@@ -915,7 +914,6 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
             {canDelete && <button type="button" className="master-button master-button-danger" disabled={!inactiveSelectedIds.length || deleting} onClick={() => { setDeleteError(''); setDeleteTarget('inactive-selected'); }}><Trash2 size={15} />Hapus Terpilih ({inactiveSelectedIds.length})</button>}
           </section>
           <section className="master-data-panel student-table-panel">
-            <div className="school-settings-panel-heading"><div><h2>Daftar Siswa Nonaktif</h2><p>{inactiveStudentCount.toLocaleString('id-ID')} siswa lulus atau berstatus nonaktif{inactiveSelectedIds.length ? ` · ${inactiveSelectedIds.length} dipilih` : ''}.</p></div></div>
             <div className="master-table-scroll">
               <table className="master-table student-table">
                 <thead><tr>{canDelete && <th className="student-checkbox"><input type="checkbox" checked={allInactiveVisibleSelected} onChange={(event) => toggleVisibleInactiveStudents(event.target.checked)} aria-label="Pilih semua siswa nonaktif di halaman ini" /></th>}<th>No</th><th>NIS / NISN</th><th>Nama Lengkap</th><th>Rombel Terakhir</th><th>Status Akun</th><th>Keterangan</th>{(canEdit || canDelete) && <th>Aksi</th>}</tr></thead>
@@ -943,8 +941,9 @@ export default function SchoolStudentsPage({ rights, schoolIdentity, appName = '
                 </tbody>
               </table>
             </div>
-            <footer className="catalog-pagination"><span>Halaman {inactiveTotalPages ? inactivePage : 0} dari {Math.max(1, inactiveTotalPages)}</span><div>
+            <footer className="catalog-pagination"><span>Menampilkan {inactiveStudents.length ? (inactivePage - 1) * studentPageSize + 1 : 0}–{Math.min(inactivePage * studentPageSize, inactiveStudentCount)} dari {inactiveStudentCount.toLocaleString('id-ID')} siswa nonaktif</span><div>
               <button type="button" className="master-icon-button" disabled={inactiveLoading || inactivePage <= 1} onClick={() => setInactivePage((value) => Math.max(1, value - 1))} aria-label="Siswa nonaktif halaman sebelumnya">‹</button>
+              <span>Halaman {inactiveTotalPages ? inactivePage : 0} dari {Math.max(1, inactiveTotalPages)}</span>
               <button type="button" className="master-icon-button" disabled={inactiveLoading || inactivePage >= inactiveTotalPages} onClick={() => setInactivePage((value) => value + 1)} aria-label="Siswa nonaktif halaman berikutnya">›</button>
             </div></footer>
           </section>

@@ -323,9 +323,6 @@ export default function SchoolReservationsPage({ rights, role, account }) {
       </section>
 
       <section className="library-panel loan-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Daftar Booking</h2></div>
-        </div>
         <div className="loan-table-scroll">
           <table className="loan-table">
             <thead><tr>
@@ -381,9 +378,10 @@ export default function SchoolReservationsPage({ rights, role, account }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {pagination.totalPages ? page : 0} dari {pageCount}</span>
+          <span>Menampilkan {reservations.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {pagination.total.toLocaleString('id-ID')} booking</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={page <= 1 || loading} onClick={() => setPage((value) => Math.max(1, value - 1))}><ChevronLeft size={17} /></button>
+            <span>Halaman {pagination.totalPages ? page : 0} dari {pageCount}</span>
             <button type="button" className="master-icon-button" aria-label="Halaman berikutnya" disabled={page >= pageCount || loading} onClick={() => setPage((value) => value + 1)}><ChevronRight size={17} /></button>
           </div>
         </footer>

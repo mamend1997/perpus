@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Activity } from 'lucide-react';
 import { fetchBookActivityLogs } from './schoolBookApi.js';
 
 const pageSize = 25;
@@ -44,10 +43,6 @@ export default function SchoolBookActivityPage() {
       </header>
       {error && <div className="library-error" role="alert">{error}</div>}
       <section className="library-panel book-activity-panel">
-        <div className="library-panel-heading">
-          <div><h2>Riwayat Aktivitas</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} aktivitas</p></div>
-          <Activity size={19} />
-        </div>
         <div className="master-table-scroll">
           <table className="master-table">
             <thead><tr><th>No</th><th>Waktu</th><th>Aktivitas</th><th>Jenis</th><th>Endpoint</th><th>Alamat IP</th></tr></thead>
@@ -66,9 +61,10 @@ export default function SchoolBookActivityPage() {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {pagination.totalPages ? page : 0} dari {Math.max(1, pagination.totalPages || 0)}</span>
+          <span>Menampilkan {logs.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {Number(pagination.total || 0).toLocaleString('id-ID')} aktivitas</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={loading || page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>‹</button>
+            <span>Halaman {pagination.totalPages ? page : 0} dari {Math.max(1, pagination.totalPages || 0)}</span>
             <button type="button" className="master-icon-button" aria-label="Halaman berikutnya" disabled={loading || page >= (pagination.totalPages || 0)} onClick={() => setPage((value) => value + 1)}>›</button>
           </div>
         </footer>

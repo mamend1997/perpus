@@ -632,10 +632,6 @@ export default function SchoolLoansPage({ rights, role, account }) {
       </section>
 
       <section className="library-panel loan-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Transaksi Peminjaman</h2></div>
-          <span>{numberFormat.format(pagination.total)} transaksi{selectedLoanIds.size ? ` · ${selectedLoanIds.size} dipilih` : ''}</span>
-        </div>
         <div className="loan-table-scroll">
           <table className="loan-table">
             <thead>

@@ -848,10 +848,6 @@ export default function SchoolBookCatalogPage({ rights, role }) {
       </section>
 
       <section className="master-data-panel catalog-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Katalog Buku</h2></div>
-          <span>{pagination.total} judul</span>
-        </div>
         <div className="master-table-scroll catalog-table-scroll">
           <table className="master-table catalog-table">
             <thead>

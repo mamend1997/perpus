@@ -501,10 +501,6 @@ export default function SchoolVisitorsPage({ rights, role, account, schoolName, 
 
           {recordsError && <div className="library-error" role="alert"><span>{recordsError}</span><button type="button" onClick={() => setRefreshKey((current) => current + 1)}><RefreshCw size={14} />Coba lagi</button></div>}
           {recordsNotice && <div className="master-message master-message-success" role="status">{recordsNotice}</div>}
-          <div className="catalog-table-heading">
-            <div><span className="library-eyebrow">REKAPITULASI</span><h2>Kunjungan {date ? formatDate(date) : 'Semua Tanggal'}</h2></div>
-            <span>{numberFormat.format(visitCount)} kunjungan{selectedVisitIds.size ? ` · ${selectedVisitIds.size} dipilih` : ''}</span>
-          </div>
           <div className="visitor-table-scroll">
             <table className="visitor-table">
               <thead><tr>
@@ -541,9 +537,10 @@ export default function SchoolVisitorsPage({ rights, role, account, schoolName, 
             </table>
           </div>
           <footer className="catalog-pagination">
-            <span>Halaman {visitTotalPages ? page : 0} dari {visitTotalPages} · {numberFormat.format(visitCount)} kunjungan</span>
+            <span>Menampilkan {records.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, visitCount)} dari {numberFormat.format(visitCount)} kunjungan{date ? ` · ${formatDate(date)}` : ''}</span>
             <div>
               <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={recordsLoading || page <= 1} aria-label="Halaman sebelumnya"><ChevronLeft size={15} /></button>
+              <span>Halaman {visitTotalPages ? page : 0} dari {visitTotalPages}</span>
               <button type="button" onClick={() => setPage((current) => Math.min(visitTotalPages, current + 1))} disabled={recordsLoading || page >= visitTotalPages} aria-label="Halaman berikutnya"><ChevronRight size={15} /></button>
             </div>
           </footer>

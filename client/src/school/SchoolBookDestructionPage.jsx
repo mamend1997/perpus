@@ -288,7 +288,6 @@ export default function SchoolBookDestructionPage({ rights }) {
       {error && <div className="library-error" role="alert">{error}</div>}
       <section className="library-panel book-destruction-history">
         <div className="library-panel-heading">
-          <div><h2>Data Pemusnahan</h2><p>{Number(pagination.total || 0).toLocaleString('id-ID')} transaksi</p></div>
           <div className="book-destruction-heading-actions">
             {canDelete && <button type="button" className="master-button master-button-danger" disabled={!selectedIds.size || deleting} onClick={() => { setDeleteError(''); setDeleteTarget([...selectedIds]); }}><Trash2 size={15} />Hapus Terpilih ({selectedIds.size})</button>}
             {rights?.edit && <button type="button" className="master-button master-button-primary" onClick={() => { setSuccess(''); setModalOpen(true); }}><Plus size={15} />Tambah Pemusnahan</button>}
@@ -313,9 +312,10 @@ export default function SchoolBookDestructionPage({ rights }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {pagination.totalPages ? page : 0} dari {Math.max(1, pagination.totalPages || 0)}</span>
+          <span>Menampilkan {history.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {Number(pagination.total || 0).toLocaleString('id-ID')} pemusnahan</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={loading || page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>‹</button>
+            <span>Halaman {pagination.totalPages ? page : 0} dari {Math.max(1, pagination.totalPages || 0)}</span>
             <button type="button" className="master-icon-button" aria-label="Halaman berikutnya" disabled={loading || page >= (pagination.totalPages || 0)} onClick={() => setPage((value) => value + 1)}>›</button>
           </div>
         </footer>

@@ -524,10 +524,6 @@ export default function SchoolBookItemsPage({ rights, schoolName }) {
       </section>
 
       <section className="library-panel book-items-table-panel">
-        <div className="catalog-table-heading">
-          <div><h2>Data Eksemplar</h2></div>
-          <span>{pagination.total.toLocaleString('id-ID')} eksemplar</span>
-        </div>
         <div className="book-items-table-scroll">
           <table className="book-items-table">
             <thead>
@@ -578,9 +574,10 @@ export default function SchoolBookItemsPage({ rights, schoolName }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {pagination.totalPages ? page : 0} dari {pagination.totalPages} · {pagination.total.toLocaleString('id-ID')} data</span>
+          <span>Menampilkan {items.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, pagination.total)} dari {pagination.total.toLocaleString('id-ID')} eksemplar</span>
           <div>
             <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={loading || page <= 1} aria-label="Halaman sebelumnya"><ChevronLeft size={15} /></button>
+            <span>Halaman {pagination.totalPages ? page : 0} dari {pagination.totalPages}</span>
             <button type="button" onClick={() => setPage((current) => Math.min(pagination.totalPages, current + 1))} disabled={loading || page >= pagination.totalPages} aria-label="Halaman berikutnya"><ChevronRight size={15} /></button>
           </div>
         </footer>

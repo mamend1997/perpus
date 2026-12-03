@@ -247,7 +247,6 @@ export default function SchoolAnnouncementsPage({ rights, role }) {
 
       {isStaff ? (
         <section className="master-data-panel">
-          <div className="school-settings-panel-heading"><div><h2>Daftar Pengumuman</h2><p>{announcements.length} pengumuman</p></div></div>
           <div className="master-table-scroll">
             <table className="master-table">
               <thead><tr><th>Judul Pengumuman</th><th>Kategori / Target</th><th>Tanggal Publikasi</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -270,6 +269,9 @@ export default function SchoolAnnouncementsPage({ rights, role }) {
               </tbody>
             </table>
           </div>
+          <footer className="catalog-pagination">
+            <span>Menampilkan {announcements.length ? `1–${announcements.length}` : '0–0'} dari {announcements.length.toLocaleString('id-ID')} pengumuman</span>
+          </footer>
         </section>
       ) : (
         <section className="announcement-card-grid">

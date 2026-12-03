@@ -328,7 +328,7 @@ export default function SchoolCirculationAnalyticsPage({ rights, schoolName, sch
       </section>
 
       <section className="library-panel circulation-members-panel">
-        <div className="library-panel-heading"><div><h2>Peminjam Teraktif</h2></div><span className="circulation-top-count">Top {analytics?.topMembers.length || 0}</span></div>
+        <div className="library-panel-heading"><div><h2>Peminjam Teraktif</h2></div></div>
         <div className="master-table-scroll">
           <table className="master-table circulation-members-table">
             <thead><tr><th>No</th><th>Nama Anggota</th><th>Role</th><th>Jumlah Peminjaman</th></tr></thead>

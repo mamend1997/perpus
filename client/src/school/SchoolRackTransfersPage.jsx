@@ -180,7 +180,7 @@ export default function SchoolRackTransfersPage({ rights }) {
       </form>
 
       <section className="master-data-panel rack-transfer-history">
-        <div className="school-settings-panel-heading"><div><h2>Riwayat Pindah Rak</h2><p>Menampilkan hingga 100 transaksi terbaru.</p></div></div>
+        <div className="school-settings-panel-heading"><div><h2>Riwayat Pindah Rak</h2></div></div>
         <div className="master-table-scroll"><table className="master-table">
           <thead><tr><th>Tanggal</th><th>Buku</th><th>Rak Asal</th><th>Rak Tujuan</th><th>Jumlah</th><th>Petugas</th><th>Keterangan</th></tr></thead>
           <tbody>{loading ? <tr><td className="master-empty-cell" colSpan={7}>Memuat riwayat...</td></tr>
@@ -190,6 +190,9 @@ export default function SchoolRackTransfersPage({ rights }) {
               <td>{transfer.moved_by || '—'}</td><td>{transfer.note || '—'}</td>
             </tr>) : <tr><td className="master-empty-cell" colSpan={7}>Belum ada riwayat perpindahan rak.</td></tr>}</tbody>
         </table></div>
+        <footer className="catalog-pagination">
+          <span>Menampilkan {history.length ? `1–${history.length}` : '0–0'} dari {history.length.toLocaleString('id-ID')} transaksi terbaru</span>
+        </footer>
       </section>
     </div>
   );

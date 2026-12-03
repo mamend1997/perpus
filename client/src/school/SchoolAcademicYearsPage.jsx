@@ -212,8 +212,7 @@ export default function SchoolAcademicYearsPage({ rights }) {
       {error && <div className="library-error" role="alert"><span>{error}</span><button type="button" onClick={() => setRefreshKey((value) => value + 1)}><RefreshCw size={14} />Coba lagi</button></div>}
 
       <section className="master-data-panel">
-        <div className="school-settings-panel-heading">
-          <div><h2>Daftar Tahun Pelajaran</h2><p>{years.length} periode tercatat</p></div>
+        <div className="school-settings-panel-heading academic-year-table-actions">
           {canEdit && <button type="button" className="master-button master-button-primary" onClick={openCreateForm}><Plus size={15} />Tambah Tahun</button>}
         </div>
         <div className="master-table-scroll">
@@ -240,6 +239,9 @@ export default function SchoolAcademicYearsPage({ rights }) {
             </tbody>
           </table>
         </div>
+        <footer className="catalog-pagination">
+          <span>Menampilkan {years.length ? `1–${years.length}` : '0–0'} dari {years.length.toLocaleString('id-ID')} periode</span>
+        </footer>
       </section>
 
       {formOpen && createPortal(<div className="master-modal-backdrop academic-year-form-backdrop">

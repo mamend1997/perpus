@@ -413,7 +413,6 @@ export default function SchoolReportsPage({ rights }) {
           <b>LAPORAN {title.toUpperCase()}</b>
           <small>{reportPeriodLabel(report)}</small>
         </div>
-        <div className="catalog-table-heading"><div><h2>Data Preview · {title}</h2><p>{report?.pagination?.total?.toLocaleString('id-ID') || 0} baris</p></div></div>
         <div className="master-table-scroll">
           <table className="master-table school-report-table">
             <thead><tr>{(report?.columns || []).map((column) => <th key={column.key}>{column.label}</th>)}</tr></thead>
@@ -425,9 +424,10 @@ export default function SchoolReportsPage({ rights }) {
           </table>
         </div>
         <footer className="catalog-pagination">
-          <span>Halaman {report?.pagination?.totalPages ? page : 0} dari {Math.max(1, report?.pagination?.totalPages || 0)}</span>
+          <span>Menampilkan {report?.rows?.length ? (page - 1) * 100 + 1 : 0}–{Math.min(page * 100, report?.pagination?.total || 0)} dari {report?.pagination?.total?.toLocaleString('id-ID') || 0} baris</span>
           <div>
             <button type="button" className="master-icon-button" aria-label="Halaman sebelumnya" disabled={loading || page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>‹</button>
+            <span>Halaman {report?.pagination?.totalPages ? page : 0} dari {Math.max(1, report?.pagination?.totalPages || 0)}</span>
             <button type="button" className="master-icon-button" aria-label="Halaman berikutnya" disabled={loading || page >= (report?.pagination?.totalPages || 0)} onClick={() => setPage((value) => value + 1)}>›</button>
           </div>
         </footer>
