@@ -139,14 +139,36 @@ router.get('/meta', requireSchoolPermission(feature, 'view'), async (req, res, n
   }
 });
 
+router.get('/books/:bookId', requireSchoolPermission(feature, 'view'), async (req, res, next) => {
+  const bookId = String(req.params.bookId);
+  if (!validId(bookId)) return res.status(400).json({ message: 'ID buku tidak valid.' });
+  try {
+    const [books] = await pool.execute(
+      `SELECT b.id, b.title, b.kode_buku, b.nomor_induk, b.isbn, b.year, b.description, b.synopsis,
+              author.name AS author_name, publisher.name AS publisher_name
+       FROM books b
+       LEFT JOIN master_categories author ON author.school_id = b.school_id AND author.id = b.author_id
+       LEFT JOIN master_categories publisher ON publisher.school_id = b.school_id AND publisher.id = b.publisher_id
+       WHERE b.id = ? AND b.school_id = ? LIMIT 1`,
+      [bookId, req.school.id]
+    );
+    if (!books[0]) return res.status(404).json({ message: 'Buku tidak ditemukan di sekolah ini.' });
+    return res.json({ book: { ...books[0], id: String(books[0].id) } });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.get('/', requireSchoolPermission(feature, 'view'), async (req, res, next) => {
   const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
   const classId = typeof req.query.classId === 'string' ? req.query.classId : '';
   const weekday = typeof req.query.weekday === 'string' ? req.query.weekday : '';
+  const scheduleDate = typeof req.query.date === 'string' ? req.query.date : '';
   const status = typeof req.query.status === 'string' ? req.query.status : '';
   if (search.length > 100) return res.status(400).json({ message: 'Pencarian maksimal 100 karakter.' });
   if (classId && !validId(classId)) return res.status(400).json({ message: 'Filter rombel tidak valid.' });
   if (weekday && (!/^[0-6]$/.test(weekday))) return res.status(400).json({ message: 'Filter hari tidak valid.' });
+  if (scheduleDate && !validDate(scheduleDate)) return res.status(400).json({ message: 'Filter tanggal tidak valid.' });
   if (status && !scheduleStatuses.includes(status)) return res.status(400).json({ message: 'Filter status tidak valid.' });
 
   try {
@@ -165,15 +187,20 @@ router.get('/', requireSchoolPermission(feature, 'view'), async (req, res, next)
         conditions.push('ls.class_id = ?');
         values.push(classId);
       }
-      if (weekday) {
-        conditions.push(`((ls.schedule_type = 'weekly' AND ls.weekday = ?)
-          OR (ls.schedule_type = 'date' AND CAST(strftime('%w', ls.schedule_date) AS INTEGER) = ?))`);
-        values.push(Number(weekday), Number(weekday));
-      }
-      if (status) {
-        conditions.push('ls.status = ?');
-        values.push(status);
-      }
+    }
+    if (weekday) {
+      conditions.push(`((ls.schedule_type = 'weekly' AND ls.weekday = ?)
+        OR (ls.schedule_type = 'date' AND CAST(strftime('%w', ls.schedule_date) AS INTEGER) = ?))`);
+      values.push(Number(weekday), Number(weekday));
+    }
+    if (scheduleDate) {
+      conditions.push(`((ls.schedule_type = 'date' AND ls.schedule_date = ?)
+        OR (ls.schedule_type = 'weekly' AND ls.weekday = CAST(strftime('%w', ?) AS INTEGER)))`);
+      values.push(scheduleDate, scheduleDate);
+    }
+    if (status) {
+      conditions.push('ls.status = ?');
+      values.push(status);
     }
     if (search) {
       conditions.push('(ls.activity LIKE ? OR ls.location LIKE ? OR ls.teacher_name LIKE ? OR c.class_name LIKE ? OR b.title LIKE ?)');
@@ -182,7 +209,7 @@ router.get('/', requireSchoolPermission(feature, 'view'), async (req, res, next)
     const [rows] = await pool.execute(
       `SELECT ls.id, ls.class_id, ls.schedule_type, ls.weekday, ls.schedule_date,
               ls.start_time, ls.end_time, ls.activity, ls.location, ls.teacher_user_id,
-              ls.teacher_name, ls.book_id, ls.notes, ls.status, ls.created_at, ls.updated_at,
+              ls.teacher_name, ls.book_id, ls.notes, ls.realization_notes, ls.status, ls.created_at, ls.updated_at,
               c.class_name, b.title AS book_title
        FROM literacy_schedules ls
        JOIN school_classes c ON c.school_id = ls.school_id AND c.id = ls.class_id
@@ -302,13 +329,23 @@ router.put('/:id', requireSchoolPermission(feature, 'edit'), async (req, res, ne
 router.patch('/:id/status', requireSchoolPermission(feature, 'edit'), async (req, res, next) => {
   const id = String(req.params.id);
   const status = req.body?.status;
+  const hasRealizationNotes = Object.hasOwn(req.body || {}, 'realizationNotes');
+  const realizationNotes = typeof req.body?.realizationNotes === 'string' ? req.body.realizationNotes.trim() : '';
   if (!validId(id)) return res.status(400).json({ message: 'ID jadwal tidak valid.' });
   if (!scheduleStatuses.includes(status)) return res.status(400).json({ message: 'Status jadwal tidak valid.' });
+  if (hasRealizationNotes && status !== 'Selesai') {
+    return res.status(400).json({ message: 'Catatan realisasi hanya dapat disimpan saat jadwal berstatus Selesai.' });
+  }
+  if (hasRealizationNotes && (typeof req.body.realizationNotes !== 'string' || realizationNotes.length > 2000)) {
+    return res.status(400).json({ message: 'Catatan realisasi maksimal 2.000 karakter.' });
+  }
   try {
     const [result] = await pool.execute(
-      `UPDATE literacy_schedules SET status = ?, updated_at = CURRENT_TIMESTAMP
+      `UPDATE literacy_schedules SET status = ?,
+         realization_notes = CASE WHEN ? = 1 THEN ? ELSE realization_notes END,
+         updated_at = CURRENT_TIMESTAMP
        WHERE id = ? AND school_id = ?`,
-      [status, id, req.school.id]
+      [status, Number(hasRealizationNotes), realizationNotes || null, id, req.school.id]
     );
     if (!result.affectedRows) {
       const [rows] = await pool.execute('SELECT id FROM literacy_schedules WHERE id = ? AND school_id = ? LIMIT 1', [id, req.school.id]);

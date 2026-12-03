@@ -223,4 +223,8 @@ export const pool = {
 export async function initializeDatabase(schemaPath = path.join(serverRoot, 'sql', 'schema.sql')) {
   const { readFileSync } = await import('node:fs');
   sqliteDb.exec(readFileSync(schemaPath, 'utf8'));
+  const literacyColumns = sqliteDb.prepare('PRAGMA table_info(literacy_schedules)').all();
+  if (literacyColumns.length && !literacyColumns.some((column) => column.name === 'realization_notes')) {
+    sqliteDb.exec('ALTER TABLE literacy_schedules ADD COLUMN realization_notes TEXT COLLATE NOCASE NULL');
+  }
 }

@@ -18,17 +18,22 @@ async function requestLiteracyScheduleApi(path = '', options = {}) {
   return result;
 }
 
-export async function fetchLiteracySchedules({ search = '', classId = '', weekday = '', status = '', signal } = {}) {
+export async function fetchLiteracySchedules({ search = '', classId = '', weekday = '', date = '', status = '', signal } = {}) {
   const query = new URLSearchParams();
   if (search) query.set('search', search);
   if (classId) query.set('classId', classId);
   if (weekday !== '') query.set('weekday', weekday);
+  if (date) query.set('date', date);
   if (status) query.set('status', status);
   return requestLiteracyScheduleApi(`?${query}`, { signal });
 }
 
 export function fetchLiteracyScheduleOptions(signal) {
   return requestLiteracyScheduleApi('/meta', { signal });
+}
+
+export function fetchLiteracyScheduleBook(bookId, signal) {
+  return requestLiteracyScheduleApi(`/books/${encodeURIComponent(bookId)}`, { signal });
 }
 
 export function createLiteracySchedule(data) {
@@ -39,8 +44,10 @@ export function updateLiteracySchedule(id, data) {
   return requestLiteracyScheduleApi(`/${encodeURIComponent(id)}`, { method: 'PUT', body: data });
 }
 
-export function updateLiteracyScheduleStatus(id, status) {
-  return requestLiteracyScheduleApi(`/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } });
+export function updateLiteracyScheduleStatus(id, status, realizationNotes) {
+  const body = { status };
+  if (realizationNotes !== undefined) body.realizationNotes = realizationNotes;
+  return requestLiteracyScheduleApi(`/${encodeURIComponent(id)}/status`, { method: 'PATCH', body });
 }
 
 export function deleteLiteracySchedule(id) {

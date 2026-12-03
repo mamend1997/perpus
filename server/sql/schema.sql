@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS literacy_schedules (
   teacher_name TEXT COLLATE NOCASE NULL,
   book_id INTEGER NULL,
   notes TEXT COLLATE NOCASE NULL,
+  realization_notes TEXT COLLATE NOCASE NULL,
   status TEXT COLLATE NOCASE CHECK (status IN ('Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan')) NOT NULL DEFAULT 'Terjadwal',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
