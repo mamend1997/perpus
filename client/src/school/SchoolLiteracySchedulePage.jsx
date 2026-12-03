@@ -102,8 +102,8 @@ function LiteracyScheduleForm({ value, options, schedules, saving, error, closin
         <form className="literacy-form" onSubmit={onSubmit}>
           <div className="literacy-form-scroll">
             <div className="literacy-type-switch" role="group" aria-label="Tipe jadwal">
-              <button type="button" className={value.scheduleType === 'weekly' ? 'active' : ''} onClick={() => setField('scheduleType', 'weekly')}>Rutin Mingguan</button>
-              <button type="button" className={value.scheduleType === 'date' ? 'active' : ''} onClick={() => setField('scheduleType', 'date')}>Agenda Tanggal Tertentu</button>
+              <button type="button" aria-pressed={value.scheduleType === 'weekly'} className={value.scheduleType === 'weekly' ? 'active' : ''} onClick={() => setField('scheduleType', 'weekly')}>Rutin Mingguan</button>
+              <button type="button" aria-pressed={value.scheduleType === 'date'} className={value.scheduleType === 'date' ? 'active' : ''} onClick={() => setField('scheduleType', 'date')}>Agenda Tanggal Tertentu</button>
             </div>
             <div className="literacy-form-grid">
               <label className="literacy-field literacy-field-wide">
