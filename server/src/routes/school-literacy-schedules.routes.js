@@ -6,7 +6,7 @@ const router = Router();
 const feature = 'literacy.schedules';
 const validId = (value) => /^[1-9]\d*$/.test(String(value ?? ''));
 const scheduleStatuses = ['Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan'];
-const weekdayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const realizationStatuses = ['Terlaksana', 'Sebagian', 'Tidak Terlaksana'];
 
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -28,6 +28,8 @@ function normalizeSchedule(body) {
   const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
   const weekday = body.weekday == null || body.weekday === '' ? null : Number(body.weekday);
   const scheduleDate = typeof body.scheduleDate === 'string' && body.scheduleDate ? body.scheduleDate : null;
+  const periodStart = typeof body.periodStart === 'string' && body.periodStart ? body.periodStart : null;
+  const periodEnd = typeof body.periodEnd === 'string' && body.periodEnd ? body.periodEnd : null;
 
   if (!['weekly', 'date'].includes(scheduleType)) return { error: 'Tipe jadwal tidak valid.' };
   if (!validId(classId)) return { error: 'Pilih rombel yang valid.' };
@@ -45,15 +47,37 @@ function normalizeSchedule(body) {
   if (scheduleType === 'weekly' && (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || scheduleDate)) {
     return { error: 'Pilih hari untuk jadwal rutin mingguan.' };
   }
+  if (scheduleType === 'weekly' && ((periodStart && !validDate(periodStart)) || (periodEnd && !validDate(periodEnd)))) {
+    return { error: 'Tanggal awal dan akhir periode rutin harus valid.' };
+  }
+  if (scheduleType === 'weekly' && Boolean(periodStart) !== Boolean(periodEnd)) {
+    return { error: 'Isi kedua tanggal periode rutin atau biarkan keduanya kosong.' };
+  }
+  if (scheduleType === 'weekly' && periodStart && periodEnd < periodStart) {
+    return { error: 'Tanggal akhir periode harus sama atau setelah tanggal awal.' };
+  }
   if (scheduleType === 'date' && (weekday !== null || !validDate(scheduleDate))) {
     return { error: 'Pilih tanggal agenda yang valid.' };
   }
+  if (scheduleType === 'date' && (periodStart || periodEnd)) return { error: 'Periode hanya berlaku untuk jadwal rutin mingguan.' };
 
   return { value: {
     classId, scheduleType, weekday: scheduleType === 'weekly' ? weekday : null,
     scheduleDate: scheduleType === 'date' ? scheduleDate : null,
+    periodStart: scheduleType === 'weekly' ? periodStart : null,
+    periodEnd: scheduleType === 'weekly' ? periodEnd : null,
     startTime, endTime, activity, location, teacherUserId, teacherName, bookId, notes
   } };
+}
+
+function dateWithinPeriod(date, periodStart, periodEnd) {
+  return (!periodStart || date >= String(periodStart).slice(0, 10))
+    && (!periodEnd || date <= String(periodEnd).slice(0, 10));
+}
+
+function periodsOverlap(firstStart, firstEnd, secondStart, secondEnd) {
+  return (!firstEnd || !secondStart || String(firstEnd) >= String(secondStart))
+    && (!secondEnd || !firstStart || String(secondEnd) >= String(firstStart));
 }
 
 function occurrencesOverlap(existing, schedule) {
@@ -61,18 +85,24 @@ function occurrencesOverlap(existing, schedule) {
   const end = existing.end_time.slice(0, 5);
   if (schedule.startTime >= end || schedule.endTime <= start) return false;
   if (schedule.scheduleType === 'weekly') {
-    if (existing.schedule_type === 'weekly') return Number(existing.weekday) === schedule.weekday;
-    return new Date(`${String(existing.schedule_date).slice(0, 10)}T00:00:00Z`).getUTCDay() === schedule.weekday;
+    if (existing.schedule_type === 'weekly') {
+      return Number(existing.weekday) === schedule.weekday
+        && periodsOverlap(schedule.periodStart, schedule.periodEnd, existing.period_start, existing.period_end);
+    }
+    const date = String(existing.schedule_date).slice(0, 10);
+    return new Date(`${date}T00:00:00Z`).getUTCDay() === schedule.weekday
+      && dateWithinPeriod(date, schedule.periodStart, schedule.periodEnd);
   }
   const dateWeekday = new Date(`${schedule.scheduleDate}T00:00:00Z`).getUTCDay();
   return existing.schedule_type === 'weekly'
     ? Number(existing.weekday) === dateWeekday
+      && dateWithinPeriod(schedule.scheduleDate, existing.period_start, existing.period_end)
     : String(existing.schedule_date).slice(0, 10) === schedule.scheduleDate;
 }
 
 async function findLocationConflict(connection, schoolId, schedule, excludeId = null) {
   const [rows] = await connection.execute(
-    `SELECT id, activity, start_time, end_time, schedule_type, weekday, schedule_date
+    `SELECT id, activity, start_time, end_time, schedule_type, weekday, schedule_date, period_start, period_end
      FROM literacy_schedules
      WHERE school_id = ? AND LOWER(TRIM(location)) = LOWER(TRIM(?))
        AND status <> 'Dibatalkan' AND (? IS NULL OR id <> ?)` ,
@@ -111,6 +141,7 @@ async function validateRelations(connection, schoolId, schedule) {
 function scheduleValues(schoolId, schedule, teacherName) {
   return [
     schoolId, schedule.classId, schedule.scheduleType, schedule.weekday, schedule.scheduleDate,
+    schedule.periodStart, schedule.periodEnd,
     schedule.startTime, schedule.endTime, schedule.activity, schedule.location,
     schedule.teacherUserId, teacherName, schedule.bookId, schedule.notes
   ];
@@ -119,7 +150,7 @@ function scheduleValues(schoolId, schedule, teacherName) {
 router.get('/meta', requireSchoolPermission(feature, 'view'), async (req, res, next) => {
   try {
     if (req.school.role === 'member') return res.json({ classes: [], books: [], teachers: [] });
-    const [[classes], [books], [teachers]] = await Promise.all([
+    const [[classes], [books], [teachers], [locations]] = await Promise.all([
       pool.execute('SELECT id, class_name FROM school_classes WHERE school_id = ? ORDER BY class_name', [req.school.id]),
       pool.execute('SELECT id, title FROM books WHERE school_id = ? ORDER BY title LIMIT 500', [req.school.id]),
       pool.execute(
@@ -127,12 +158,14 @@ router.get('/meta', requireSchoolPermission(feature, 'view'), async (req, res, n
          WHERE school_id = ? AND status = 'active' AND role IN ('admin', 'kepsek', 'kapus')
          ORDER BY name LIMIT 250`,
         [req.school.id]
-      )
+      ),
+      pool.execute('SELECT DISTINCT location FROM literacy_schedules WHERE school_id = ? ORDER BY location LIMIT 100', [req.school.id])
     ]);
     return res.json({
       classes: classes.map((item) => ({ ...item, id: String(item.id) })),
       books: books.map((item) => ({ ...item, id: String(item.id) })),
-      teachers: teachers.map((item) => ({ ...item, id: String(item.id) }))
+      teachers: teachers.map((item) => ({ ...item, id: String(item.id) })),
+      locations: locations.map((item) => item.location)
     });
   } catch (error) {
     return next(error);
@@ -145,6 +178,13 @@ router.get('/books/:bookId', requireSchoolPermission(feature, 'view'), async (re
   try {
     const [books] = await pool.execute(
       `SELECT b.id, b.title, b.kode_buku, b.nomor_induk, b.isbn, b.year, b.description, b.synopsis,
+              (SELECT COUNT(*) FROM book_items bi
+               WHERE bi.school_id = b.school_id AND bi.book_id = b.id AND bi.status = 'Tersedia'
+                 AND NOT EXISTS (
+                   SELECT 1 FROM loans l
+                   WHERE l.school_id = bi.school_id AND l.book_item_id = bi.id
+                     AND l.status IN ('Pending', 'Borrowed')
+                 )) AS available_count,
               author.name AS author_name, publisher.name AS publisher_name
        FROM books b
        LEFT JOIN master_categories author ON author.school_id = b.school_id AND author.id = b.author_id
@@ -164,11 +204,13 @@ router.get('/', requireSchoolPermission(feature, 'view'), async (req, res, next)
   const classId = typeof req.query.classId === 'string' ? req.query.classId : '';
   const weekday = typeof req.query.weekday === 'string' ? req.query.weekday : '';
   const scheduleDate = typeof req.query.date === 'string' ? req.query.date : '';
+  const location = typeof req.query.location === 'string' ? req.query.location.trim() : '';
   const status = typeof req.query.status === 'string' ? req.query.status : '';
   if (search.length > 100) return res.status(400).json({ message: 'Pencarian maksimal 100 karakter.' });
   if (classId && !validId(classId)) return res.status(400).json({ message: 'Filter rombel tidak valid.' });
   if (weekday && (!/^[0-6]$/.test(weekday))) return res.status(400).json({ message: 'Filter hari tidak valid.' });
   if (scheduleDate && !validDate(scheduleDate)) return res.status(400).json({ message: 'Filter tanggal tidak valid.' });
+  if (location.length > 160) return res.status(400).json({ message: 'Filter lokasi maksimal 160 karakter.' });
   if (status && !scheduleStatuses.includes(status)) return res.status(400).json({ message: 'Filter status tidak valid.' });
 
   try {
@@ -202,14 +244,20 @@ router.get('/', requireSchoolPermission(feature, 'view'), async (req, res, next)
       conditions.push('ls.status = ?');
       values.push(status);
     }
+    if (location) {
+      conditions.push('LOWER(TRIM(ls.location)) = LOWER(TRIM(?))');
+      values.push(location);
+    }
     if (search) {
       conditions.push('(ls.activity LIKE ? OR ls.location LIKE ? OR ls.teacher_name LIKE ? OR c.class_name LIKE ? OR b.title LIKE ?)');
       values.push(...Array(5).fill(`%${search}%`));
     }
     const [rows] = await pool.execute(
-      `SELECT ls.id, ls.class_id, ls.schedule_type, ls.weekday, ls.schedule_date,
+            `SELECT ls.id, ls.class_id, ls.schedule_type, ls.weekday, ls.schedule_date,
+              ls.period_start, ls.period_end,
               ls.start_time, ls.end_time, ls.activity, ls.location, ls.teacher_user_id,
-              ls.teacher_name, ls.book_id, ls.notes, ls.realization_notes, ls.status, ls.created_at, ls.updated_at,
+              ls.teacher_name, ls.book_id, ls.notes, ls.realization_status, ls.attendance_count,
+              ls.realization_notes, ls.status, ls.created_at, ls.updated_at,
               c.class_name, b.title AS book_title
        FROM literacy_schedules ls
        JOIN school_classes c ON c.school_id = ls.school_id AND c.id = ls.class_id
@@ -257,9 +305,10 @@ router.post('/', requireSchoolPermission(feature, 'edit'), async (req, res, next
     }
     const [result] = await connection.execute(
       `INSERT INTO literacy_schedules (
-        school_id, class_id, schedule_type, weekday, schedule_date, start_time, end_time,
+        school_id, class_id, schedule_type, weekday, schedule_date, period_start, period_end,
+        start_time, end_time,
         activity, location, teacher_user_id, teacher_name, book_id, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       scheduleValues(req.school.id, schedule, relations.teacherName)
     );
     await connection.commit();
@@ -308,10 +357,11 @@ router.put('/:id', requireSchoolPermission(feature, 'edit'), async (req, res, ne
     }
     await connection.execute(
       `UPDATE literacy_schedules SET class_id = ?, schedule_type = ?, weekday = ?, schedule_date = ?,
-        start_time = ?, end_time = ?, activity = ?, location = ?, teacher_user_id = ?, teacher_name = ?,
+        period_start = ?, period_end = ?, start_time = ?, end_time = ?, activity = ?, location = ?, teacher_user_id = ?, teacher_name = ?,
         book_id = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ? AND school_id = ?`,
       [schedule.classId, schedule.scheduleType, schedule.weekday, schedule.scheduleDate,
+        schedule.periodStart, schedule.periodEnd,
         schedule.startTime, schedule.endTime, schedule.activity, schedule.location,
         schedule.teacherUserId, relations.teacherName, schedule.bookId, schedule.notes, id, req.school.id]
     );
@@ -329,23 +379,42 @@ router.put('/:id', requireSchoolPermission(feature, 'edit'), async (req, res, ne
 router.patch('/:id/status', requireSchoolPermission(feature, 'edit'), async (req, res, next) => {
   const id = String(req.params.id);
   const status = req.body?.status;
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+  const hasRealizationStatus = Object.hasOwn(body, 'realizationStatus');
+  const hasAttendanceCount = Object.hasOwn(body, 'attendanceCount');
   const hasRealizationNotes = Object.hasOwn(req.body || {}, 'realizationNotes');
+  const realizationStatus = body.realizationStatus;
+  const attendanceCount = body.attendanceCount == null || body.attendanceCount === '' ? null : Number(body.attendanceCount);
   const realizationNotes = typeof req.body?.realizationNotes === 'string' ? req.body.realizationNotes.trim() : '';
   if (!validId(id)) return res.status(400).json({ message: 'ID jadwal tidak valid.' });
   if (!scheduleStatuses.includes(status)) return res.status(400).json({ message: 'Status jadwal tidak valid.' });
-  if (hasRealizationNotes && status !== 'Selesai') {
-    return res.status(400).json({ message: 'Catatan realisasi hanya dapat disimpan saat jadwal berstatus Selesai.' });
+  const hasRealization = hasRealizationStatus || hasAttendanceCount || hasRealizationNotes;
+  if (hasRealization && status !== 'Selesai') {
+    return res.status(400).json({ message: 'Data realisasi hanya dapat disimpan saat jadwal berstatus Selesai.' });
+  }
+  if (hasRealizationStatus && !realizationStatuses.includes(realizationStatus)) {
+    return res.status(400).json({ message: 'Status realisasi tidak valid.' });
+  }
+  if (hasAttendanceCount && attendanceCount !== null
+      && (!Number.isSafeInteger(attendanceCount) || attendanceCount < 0 || attendanceCount > 10000)) {
+    return res.status(400).json({ message: 'Jumlah siswa hadir harus berupa angka antara 0 dan 10.000.' });
   }
   if (hasRealizationNotes && (typeof req.body.realizationNotes !== 'string' || realizationNotes.length > 2000)) {
-    return res.status(400).json({ message: 'Catatan realisasi maksimal 2.000 karakter.' });
+    return res.status(400).json({ message: 'Ringkasan sesi maksimal 2.000 karakter.' });
   }
   try {
     const [result] = await pool.execute(
       `UPDATE literacy_schedules SET status = ?,
+         realization_status = CASE WHEN ? = 1 THEN ? ELSE realization_status END,
+         attendance_count = CASE WHEN ? = 1 THEN ? ELSE attendance_count END,
          realization_notes = CASE WHEN ? = 1 THEN ? ELSE realization_notes END,
          updated_at = CURRENT_TIMESTAMP
        WHERE id = ? AND school_id = ?`,
-      [status, Number(hasRealizationNotes), realizationNotes || null, id, req.school.id]
+      [status,
+        Number(hasRealizationStatus), realizationStatus || null,
+        Number(hasAttendanceCount), attendanceCount,
+        Number(hasRealizationNotes), realizationNotes || null,
+        id, req.school.id]
     );
     if (!result.affectedRows) {
       const [rows] = await pool.execute('SELECT id FROM literacy_schedules WHERE id = ? AND school_id = ? LIMIT 1', [id, req.school.id]);

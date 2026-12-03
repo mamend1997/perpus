@@ -18,12 +18,13 @@ async function requestLiteracyScheduleApi(path = '', options = {}) {
   return result;
 }
 
-export async function fetchLiteracySchedules({ search = '', classId = '', weekday = '', date = '', status = '', signal } = {}) {
+export async function fetchLiteracySchedules({ search = '', classId = '', weekday = '', date = '', location = '', status = '', signal } = {}) {
   const query = new URLSearchParams();
   if (search) query.set('search', search);
   if (classId) query.set('classId', classId);
   if (weekday !== '') query.set('weekday', weekday);
   if (date) query.set('date', date);
+  if (location) query.set('location', location);
   if (status) query.set('status', status);
   return requestLiteracyScheduleApi(`?${query}`, { signal });
 }
@@ -44,9 +45,8 @@ export function updateLiteracySchedule(id, data) {
   return requestLiteracyScheduleApi(`/${encodeURIComponent(id)}`, { method: 'PUT', body: data });
 }
 
-export function updateLiteracyScheduleStatus(id, status, realizationNotes) {
-  const body = { status };
-  if (realizationNotes !== undefined) body.realizationNotes = realizationNotes;
+export function updateLiteracyScheduleStatus(id, status, realization) {
+  const body = { status, ...(realization || {}) };
   return requestLiteracyScheduleApi(`/${encodeURIComponent(id)}/status`, { method: 'PATCH', body });
 }
 

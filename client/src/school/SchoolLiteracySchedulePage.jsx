@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, ExternalLink, Grid2X2, List, LoaderCircle,
+  BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, Copy, ExternalLink, Grid2X2, List, LoaderCircle,
   MapPin, Pencil, Plus, Search, Trash2, X
 } from 'lucide-react';
 import {
@@ -14,6 +14,7 @@ const weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'
 const statusOptions = ['Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan'];
 const emptyForm = () => ({
   scheduleType: 'weekly', weekday: String(new Date().getDay()), scheduleDate: localDateValue(new Date()),
+  periodStart: '', periodEnd: '',
   startTime: '09:00', endTime: '10:00', classId: '', activity: '', location: 'Ruang Baca Perpustakaan',
   teacherMode: 'external', teacherUserId: '', teacherName: '', bookId: '', notes: ''
 });
@@ -35,8 +36,12 @@ function getWeekStart(date) {
 }
 
 function isScheduleOnDate(schedule, date) {
-  if (schedule.schedule_type === 'weekly') return Number(schedule.weekday) === date.getDay();
-  return String(schedule.schedule_date).slice(0, 10) === localDateValue(date);
+  const dateValue = localDateValue(date);
+  if (schedule.schedule_type === 'weekly') {
+    return Number(schedule.weekday) === date.getDay()
+      && dateWithinPeriod(dateValue, String(schedule.period_start || '').slice(0, 10), String(schedule.period_end || '').slice(0, 10));
+  }
+  return String(schedule.schedule_date).slice(0, 10) === dateValue;
 }
 
 function statusForToday(schedule, today) {
@@ -51,6 +56,15 @@ function overlapsTime(firstStart, firstEnd, secondStart, secondEnd) {
   return firstStart < secondEnd && firstEnd > secondStart;
 }
 
+function dateWithinPeriod(date, periodStart, periodEnd) {
+  return (!periodStart || date >= periodStart) && (!periodEnd || date <= periodEnd);
+}
+
+function periodsOverlap(firstStart, firstEnd, secondStart, secondEnd) {
+  return (!firstEnd || !secondStart || firstEnd >= String(secondStart).slice(0, 10))
+    && (!secondEnd || !firstStart || secondEnd >= firstStart);
+}
+
 function LiteracyScheduleForm({ value, options, schedules, saving, error, closing, onChange, onClose, onOpenBook, onSubmit }) {
   const warning = schedules.find((schedule) => (
     schedule.id !== value.id && schedule.status !== 'Dibatalkan'
@@ -59,10 +73,13 @@ function LiteracyScheduleForm({ value, options, schedules, saving, error, closin
     && (value.scheduleType === 'weekly'
       ? schedule.schedule_type === 'weekly'
         ? Number(value.weekday) === Number(schedule.weekday)
+          && periodsOverlap(value.periodStart, value.periodEnd, schedule.period_start, schedule.period_end)
         : new Date(`${String(schedule.schedule_date).slice(0, 10)}T00:00:00`).getDay() === Number(value.weekday)
+          && dateWithinPeriod(String(schedule.schedule_date).slice(0, 10), value.periodStart, value.periodEnd)
       : schedule.schedule_type === 'date'
         ? value.scheduleDate === String(schedule.schedule_date).slice(0, 10)
-        : new Date(`${value.scheduleDate}T00:00:00`).getDay() === Number(schedule.weekday))
+        : new Date(`${value.scheduleDate}T00:00:00`).getDay() === Number(schedule.weekday)
+          && dateWithinPeriod(value.scheduleDate, String(schedule.period_start || '').slice(0, 10), String(schedule.period_end || '').slice(0, 10)))
   ));
 
   function setField(name, fieldValue) {
@@ -117,9 +134,13 @@ function LiteracyScheduleForm({ value, options, schedules, saving, error, closin
                 </select>
               </label>
               {value.scheduleType === 'weekly' ? (
-                <label className="literacy-field"><span>Hari <b>*</b></span><select value={value.weekday} onChange={(event) => setField('weekday', event.target.value)}>
-                  {weekdays.slice(1).concat(weekdays[0]).map((day) => <option key={day} value={weekdays.indexOf(day)}>{day}</option>)}
-                </select></label>
+                <>
+                  <label className="literacy-field"><span>Hari <b>*</b></span><select value={value.weekday} onChange={(event) => setField('weekday', event.target.value)}>
+                    {weekdays.slice(1).concat(weekdays[0]).map((day) => <option key={day} value={weekdays.indexOf(day)}>{day}</option>)}
+                  </select></label>
+                  <label className="literacy-field"><span>Awal periode <small>(opsional)</small></span><input type="date" value={value.periodStart} onChange={(event) => setField('periodStart', event.target.value)} /></label>
+                  <label className="literacy-field"><span>Akhir periode <small>(opsional)</small></span><input type="date" min={value.periodStart || undefined} value={value.periodEnd} onChange={(event) => setField('periodEnd', event.target.value)} /></label>
+                </>
               ) : (
                 <label className="literacy-field"><span>Tanggal <b>*</b></span><input type="date" required value={value.scheduleDate} onChange={(event) => setField('scheduleDate', event.target.value)} /></label>
               )}
@@ -154,6 +175,8 @@ function LiteracyScheduleForm({ value, options, schedules, saving, error, closin
               <label className="literacy-field literacy-field-wide"><span>Catatan</span><textarea rows="3" maxLength="2000" value={value.notes} onChange={(event) => setField('notes', event.target.value)} placeholder="Keterangan tambahan untuk peserta" /></label>
             </div>
             {value.startTime && value.endTime <= value.startTime && <p className="literacy-alert" role="alert">Jam selesai harus lebih besar dari jam mulai.</p>}
+            {value.scheduleType === 'weekly' && Boolean(value.periodStart) !== Boolean(value.periodEnd) && <p className="literacy-alert" role="alert">Isi tanggal awal dan akhir periode, atau kosongkan keduanya.</p>}
+            {value.scheduleType === 'weekly' && value.periodStart && value.periodEnd && value.periodEnd < value.periodStart && <p className="literacy-alert" role="alert">Tanggal akhir periode harus sama atau setelah tanggal awal.</p>}
             {warning && <p className="literacy-alert" role="status">Ada jadwal lain di {warning.location}, pukul {warning.start_time.slice(0, 5)}–{warning.end_time.slice(0, 5)}. Pilih slot lain agar tidak bentrok.</p>}
             {error && <p className="literacy-alert" role="alert">{error}</p>}
           </div>
@@ -169,7 +192,7 @@ function LiteracyScheduleForm({ value, options, schedules, saving, error, closin
   ), document.body);
 }
 
-function ScheduleCompletionDialog({ schedule, value, saving, error, onChange, onClose, onSubmit }) {
+function ScheduleCompletionDialog({ schedule, status, attendance, value, saving, error, onStatusChange, onAttendanceChange, onChange, onClose, onSubmit }) {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -187,7 +210,15 @@ function ScheduleCompletionDialog({ schedule, value, saving, error, onChange, on
         </header>
         <form className="literacy-form" onSubmit={onSubmit}>
           <div className="literacy-form-scroll">
-            <label className="literacy-field"><span>Catatan realisasi <small>(opsional)</small></span>
+            <label className="literacy-field"><span>Status realisasi <b>*</b></span>
+              <select required value={status} onChange={(event) => onStatusChange(event.target.value)}>
+                <option>Terlaksana</option><option>Sebagian</option><option>Tidak Terlaksana</option>
+              </select>
+            </label>
+            <label className="literacy-field"><span>Jumlah siswa hadir / berpartisipasi</span>
+              <input type="number" min="0" max="10000" step="1" value={attendance} onChange={(event) => onAttendanceChange(event.target.value)} placeholder="Opsional" />
+            </label>
+            <label className="literacy-field"><span>Ringkasan kegiatan / bacaan <small>(opsional)</small></span>
               <textarea rows="5" maxLength="2000" value={value} onChange={(event) => onChange(event.target.value)} placeholder="Catat kegiatan yang terlaksana atau tindak lanjut singkat." />
               <small className="literacy-character-count">{value.length.toLocaleString('id-ID')}/2.000 karakter</small>
             </label>
@@ -233,6 +264,7 @@ function LiteracyBookDetailDialog({ detail, onClose }) {
               <div><dt>Penerbit</dt><dd>{book.publisher_name || '—'}</dd></div>
               <div><dt>Tahun terbit</dt><dd>{book.year || '—'}</dd></div>
               <div><dt>ISBN</dt><dd>{book.isbn || '—'}</dd></div>
+              <div><dt>Eksemplar tersedia</dt><dd>{Number(book.available_count || 0).toLocaleString('id-ID')}</dd></div>
             </dl>
             {book.description && <section><h3>Deskripsi</h3><p>{book.description}</p></section>}
             {book.synopsis && <section><h3>Sinopsis</h3><p>{book.synopsis}</p></section>}
@@ -248,12 +280,13 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
   const canManage = role !== 'member' && Boolean(rights?.edit);
   const canDelete = role !== 'member' && Boolean(rights?.delete);
   const [schedules, setSchedules] = useState([]);
-  const [options, setOptions] = useState({ classes: [], books: [], teachers: [] });
+  const [options, setOptions] = useState({ classes: [], books: [], teachers: [], locations: [] });
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [classId, setClassId] = useState('');
   const [weekday, setWeekday] = useState('');
   const [scheduleDate, setScheduleDate] = useState('');
+  const [locationFilter, setLocationFilter] = useState('');
   const [status, setStatus] = useState('');
   const [view, setView] = useState('table');
   const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()));
@@ -265,6 +298,8 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
   const [formClosing, setFormClosing] = useState(false);
   const [formError, setFormError] = useState('');
   const [completionTarget, setCompletionTarget] = useState(null);
+  const [completionStatus, setCompletionStatus] = useState('Terlaksana');
+  const [completionAttendance, setCompletionAttendance] = useState('');
   const [completionNotes, setCompletionNotes] = useState('');
   const [completionError, setCompletionError] = useState('');
   const [completionSaving, setCompletionSaving] = useState(false);
@@ -297,23 +332,31 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    fetchLiteracySchedules({ search, classId, weekday, date: scheduleDate, status, signal: controller.signal })
+    fetchLiteracySchedules({ search, classId, weekday, date: scheduleDate, location: locationFilter, status, signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setSchedules(result.schedules || []); })
       .catch((fetchError) => { if (!controller.signal.aborted) setError(fetchError.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [search, classId, weekday, scheduleDate, status, refreshKey]);
+  }, [search, classId, weekday, scheduleDate, locationFilter, status, refreshKey]);
 
   const sortedSchedules = useMemo(() => [...schedules].sort((a, b) => {
     const aDay = a.schedule_type === 'weekly' ? Number(a.weekday) : new Date(`${a.schedule_date}T00:00:00`).getDay();
     const bDay = b.schedule_type === 'weekly' ? Number(b.weekday) : new Date(`${b.schedule_date}T00:00:00`).getDay();
     return aDay - bDay || a.start_time.localeCompare(b.start_time);
   }), [schedules]);
+  const weeklyTimeSlots = useMemo(() => {
+    const slots = new Set(sortedSchedules.map((schedule) => schedule.start_time.slice(0, 5)));
+    for (let hour = 7; hour <= 17; hour += 1) slots.add(`${String(hour).padStart(2, '0')}:00`);
+    return [...slots].sort();
+  }, [sortedSchedules]);
+  const locationOptions = [...new Set([...(options.locations || []), ...schedules.map((schedule) => schedule.location)])]
+    .filter(Boolean)
+    .sort((first, second) => first.localeCompare(second, 'id-ID'));
 
-  function openNewForm() {
+  function openNewForm(initialValues = {}) {
     window.clearTimeout(formCloseTimer.current);
     setFormClosing(false);
-    setForm({ ...emptyForm(), classId: options.classes[0] ? String(options.classes[0].id) : '' });
+    setForm({ ...emptyForm(), classId: options.classes[0] ? String(options.classes[0].id) : '', ...initialValues });
     setFormError('');
   }
 
@@ -334,6 +377,8 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
       scheduleType: schedule.schedule_type,
       weekday: String(schedule.weekday ?? new Date(`${schedule.schedule_date}T00:00:00`).getDay()),
       scheduleDate: String(schedule.schedule_date || localDateValue(new Date())).slice(0, 10),
+      periodStart: String(schedule.period_start || '').slice(0, 10),
+      periodEnd: String(schedule.period_end || '').slice(0, 10),
       startTime: schedule.start_time.slice(0, 5), endTime: schedule.end_time.slice(0, 5),
       classId: String(schedule.class_id), activity: schedule.activity, location: schedule.location,
       teacherMode: schedule.teacher_user_id ? 'registered' : 'external',
@@ -343,11 +388,47 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
     setFormError('');
   }
 
+  function duplicateSchedule(schedule) {
+    const sourceDate = schedule.schedule_type === 'date'
+      ? String(schedule.schedule_date).slice(0, 10)
+      : localDateValue(new Date());
+    const nextDate = new Date(`${sourceDate}T00:00:00`);
+    nextDate.setDate(nextDate.getDate() + 1);
+    const nextDateValue = localDateValue(nextDate);
+    openNewForm({
+      scheduleType: schedule.schedule_type,
+      weekday: schedule.schedule_type === 'weekly'
+        ? String((Number(schedule.weekday) + 1) % 7)
+        : String(new Date(`${nextDateValue}T00:00:00`).getDay()),
+      scheduleDate: nextDateValue,
+      periodStart: String(schedule.period_start || '').slice(0, 10),
+      periodEnd: String(schedule.period_end || '').slice(0, 10),
+      startTime: schedule.start_time.slice(0, 5),
+      endTime: schedule.end_time.slice(0, 5),
+      classId: String(schedule.class_id),
+      activity: schedule.activity,
+      location: schedule.location,
+      teacherMode: schedule.teacher_user_id ? 'registered' : 'external',
+      teacherUserId: schedule.teacher_user_id ? String(schedule.teacher_user_id) : '',
+      teacherName: schedule.teacher_name || '',
+      bookId: schedule.book_id ? String(schedule.book_id) : '',
+      notes: schedule.notes || ''
+    });
+  }
+
   async function saveSchedule(event) {
     event.preventDefault();
     if (!form) return;
     if (form.endTime <= form.startTime) {
       setFormError('Jam selesai harus lebih besar dari jam mulai.');
+      return;
+    }
+    if (form.scheduleType === 'weekly' && Boolean(form.periodStart) !== Boolean(form.periodEnd)) {
+      setFormError('Isi tanggal awal dan akhir periode, atau kosongkan keduanya.');
+      return;
+    }
+    if (form.scheduleType === 'weekly' && form.periodStart && form.periodEnd && form.periodEnd < form.periodStart) {
+      setFormError('Tanggal akhir periode harus sama atau setelah tanggal awal.');
       return;
     }
     setSaving(true);
@@ -356,6 +437,8 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
       scheduleType: form.scheduleType,
       weekday: form.scheduleType === 'weekly' ? Number(form.weekday) : null,
       scheduleDate: form.scheduleType === 'date' ? form.scheduleDate : null,
+      periodStart: form.scheduleType === 'weekly' ? form.periodStart || null : null,
+      periodEnd: form.scheduleType === 'weekly' ? form.periodEnd || null : null,
       classId: form.classId,
       startTime: form.startTime,
       endTime: form.endTime,
@@ -381,6 +464,8 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
   async function changeStatus(schedule, nextStatus) {
     if (nextStatus === 'Selesai') {
       setCompletionTarget(schedule);
+      setCompletionStatus(schedule.realization_status || 'Terlaksana');
+      setCompletionAttendance(schedule.attendance_count == null ? '' : String(schedule.attendance_count));
       setCompletionNotes(schedule.realization_notes || '');
       setCompletionError('');
       return;
@@ -399,7 +484,11 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
     setCompletionSaving(true);
     setCompletionError('');
     try {
-      await updateLiteracyScheduleStatus(completionTarget.id, 'Selesai', completionNotes);
+      await updateLiteracyScheduleStatus(completionTarget.id, 'Selesai', {
+        realizationStatus: completionStatus,
+        attendanceCount: completionAttendance === '' ? null : Number(completionAttendance),
+        realizationNotes: completionNotes
+      });
       setCompletionTarget(null);
       setRefreshKey((key) => key + 1);
     } catch (saveError) {
@@ -461,7 +550,11 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
         <label className="literacy-search"><Search size={16} /><input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Cari kegiatan, lokasi, guru..." /></label>
         <select aria-label="Filter rombel" value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">Semua rombel</option>{options.classes.map((item) => <option key={item.id} value={item.id}>{item.class_name}</option>)}</select>
         <select aria-label="Filter hari" value={weekday} onChange={(event) => setWeekday(event.target.value)}><option value="">Semua hari</option>{weekdays.slice(1).concat(weekdays[0]).map((day) => <option key={day} value={weekdays.indexOf(day)}>{day}</option>)}</select>
-        <label className="literacy-date-filter" aria-label="Filter tanggal"><CalendarDays size={15} /><input aria-label="Pilih tanggal agenda" type="date" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} /></label>
+        <label className="literacy-date-filter" aria-label="Filter tanggal"><CalendarDays size={15} /><input aria-label="Pilih tanggal agenda" type="date" value={scheduleDate} onChange={(event) => {
+          setScheduleDate(event.target.value);
+          if (event.target.value) setWeekStart(getWeekStart(new Date(`${event.target.value}T00:00:00`)));
+        }} /></label>
+        <select aria-label="Filter lokasi" value={locationFilter} onChange={(event) => setLocationFilter(event.target.value)}><option value="">Semua lokasi</option>{locationOptions.map((location) => <option key={location}>{location}</option>)}</select>
         <select aria-label="Filter status" value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Semua status</option>{statusOptions.map((item) => <option key={item}>{item}</option>)}</select>
         <div className="literacy-view-switch" role="group" aria-label="Tampilan jadwal">
           <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => setView('table')} aria-label="Tabel jadwal" title="Tabel jadwal"><List size={17} /></button>
@@ -483,14 +576,15 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
                   : formatDate(schedule.schedule_date);
                 return <tr key={schedule.id} className={isToday ? 'is-today' : ''}>
                   <td>{index + 1}</td>
-                  <td><b>{scheduleDay}</b>{isToday && <span className="literacy-today-tag">Hari Ini</span>}{schedule.schedule_type === 'weekly' && <small>Rutin mingguan</small>}</td>
+                  <td><b>{scheduleDay}</b>{isToday && <span className="literacy-today-tag">Hari Ini</span>}{schedule.schedule_type === 'weekly' && <small>Rutin mingguan</small>}{schedule.period_start && schedule.period_end && <small>Periode {formatDate(schedule.period_start)} – {formatDate(schedule.period_end)}</small>}</td>
                   <td className="literacy-time-cell"><Clock3 size={14} />{schedule.start_time.slice(0, 5)}–{schedule.end_time.slice(0, 5)}</td>
                   <td>{schedule.class_name}</td>
-                  <td><b>{schedule.activity}</b><small><MapPin size={12} />{schedule.location}</small>{schedule.book_title && <button type="button" className="literacy-book-detail-link" onClick={() => openBookDetails(schedule.book_id)}><BookOpen size={13} />{schedule.book_title}<ExternalLink size={12} /></button>}{schedule.realization_notes && <small className="literacy-realization-note"><b>Realisasi:</b> {schedule.realization_notes}</small>}</td>
+                  <td><b>{schedule.activity}</b><small><MapPin size={12} />{schedule.location}</small>{schedule.book_title && <button type="button" className="literacy-book-detail-link" onClick={() => openBookDetails(schedule.book_id)}><BookOpen size={13} />{schedule.book_title}<ExternalLink size={12} /></button>}{schedule.realization_status && <small className="literacy-realization-note"><b>Realisasi:</b> {schedule.realization_status}{schedule.attendance_count == null ? '' : ` · ${schedule.attendance_count} hadir`}</small>}{schedule.realization_notes && <small className="literacy-realization-note">{schedule.realization_notes}</small>}</td>
                   <td>{schedule.teacher_name || '—'}</td>
                   <td><span className={`literacy-status ${statusForToday(schedule, today).toLocaleLowerCase('id-ID').replaceAll(' ', '-')}`}>{statusForToday(schedule, today)}</span></td>
                   {canManage && <td><div className="literacy-row-actions">
                     <button type="button" className="literacy-icon-button" onClick={() => openEditForm(schedule)} title="Edit jadwal" aria-label={`Edit ${schedule.activity}`}><Pencil size={15} /></button>
+                    <button type="button" className="literacy-icon-button" onClick={() => duplicateSchedule(schedule)} title="Duplikat jadwal" aria-label={`Duplikat ${schedule.activity}`}><Copy size={15} /></button>
                     <select aria-label={`Ubah status ${schedule.activity}`} value={schedule.status} onChange={(event) => changeStatus(schedule, event.target.value)}>{statusOptions.map((item) => <option key={item}>{item}</option>)}</select>
                     {canDelete && <button type="button" className="literacy-icon-button danger" onClick={() => removeSchedule(schedule)} title="Hapus jadwal" aria-label={`Hapus ${schedule.activity}`}><Trash2 size={15} /></button>}
                   </div></td>}
@@ -506,17 +600,34 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
             <button type="button" className="literacy-button secondary" onClick={() => setWeekStart(getWeekStart(new Date()))}>Hari ini</button>
             <button type="button" className="literacy-icon-button" onClick={() => moveWeek(1)} title="Minggu berikutnya" aria-label="Minggu berikutnya"><ChevronRight size={18} /></button>
           </div></header>
-          {loading ? <div className="literacy-state"><LoaderCircle size={20} className="literacy-spin" />Memuat jadwal...</div> : <div className="literacy-week-grid">
-            {weekDays.map((date) => {
-              const items = sortedSchedules.filter((schedule) => isScheduleOnDate(schedule, date));
-              const isToday = localDateValue(date) === localDateValue(today);
-              return <article className={`literacy-day-column${isToday ? ' is-today' : ''}`} key={localDateValue(date)}>
-                <header><span>{weekdays[date.getDay()]}</span><b>{date.getDate()}</b></header>
-                <div className="literacy-day-items">{items.length ? items.map((schedule) => <div className={`literacy-week-event ${schedule.status === 'Dibatalkan' ? 'cancelled' : ''}`} key={`${schedule.id}-${localDateValue(date)}`}>
-                  <b>{schedule.start_time.slice(0, 5)}–{schedule.end_time.slice(0, 5)}</b><strong>{schedule.activity}</strong><span>{schedule.class_name}</span><small><MapPin size={11} />{schedule.location}</small>{schedule.book_title && <button type="button" className="literacy-week-book-link" onClick={() => openBookDetails(schedule.book_id)}><BookOpen size={11} />Detail buku</button>}{schedule.realization_notes && <small>Realisasi: {schedule.realization_notes}</small>}<em className={`literacy-status ${statusForToday(schedule, today).toLocaleLowerCase('id-ID').replaceAll(' ', '-')}`}>{statusForToday(schedule, today)}</em>
-                </div>) : <span className="literacy-day-empty">—</span>}</div>
-              </article>;
-            })}
+          {loading ? <div className="literacy-state"><LoaderCircle size={20} className="literacy-spin" />Memuat jadwal...</div> : <div className="literacy-week-grid-scroll">
+            <div className="literacy-week-grid">
+              <div className="literacy-grid-corner">Slot waktu</div>
+              {weekDays.map((date) => <div className={`literacy-grid-day${localDateValue(date) === localDateValue(today) ? ' is-today' : ''}`} key={localDateValue(date)}>
+                <span>{weekdays[date.getDay()]}</span><b>{date.getDate()}</b>
+              </div>)}
+              {weeklyTimeSlots.map((timeSlot) => <Fragment key={timeSlot}>
+                <div className="literacy-grid-time">{timeSlot}</div>
+                {weekDays.map((date) => {
+                  const items = sortedSchedules.filter((schedule) => isScheduleOnDate(schedule, date)
+                    && schedule.start_time.slice(0, 5) === timeSlot);
+                  return <div className="literacy-grid-cell" key={`${timeSlot}-${localDateValue(date)}`}>
+                    {items.length ? items.map((schedule) => <article className={`literacy-week-event ${schedule.status === 'Dibatalkan' ? 'cancelled' : ''}`} key={schedule.id}>
+                      <small className="literacy-event-time">{schedule.start_time.slice(0, 5)}–{schedule.end_time.slice(0, 5)}</small><strong>{schedule.activity}</strong><span>{schedule.class_name}</span><small><MapPin size={11} />{schedule.location}</small>
+                      {schedule.book_title && <button type="button" className="literacy-week-book-link" onClick={() => openBookDetails(schedule.book_id)}><BookOpen size={11} />Detail buku</button>}
+                      {schedule.realization_status && <small>Realisasi: {schedule.realization_status}{schedule.attendance_count == null ? '' : ` · ${schedule.attendance_count} hadir`}</small>}
+                      <em className={`literacy-status ${statusForToday(schedule, today).toLocaleLowerCase('id-ID').replaceAll(' ', '-')}`}>{statusForToday(schedule, today)}</em>
+                      {canManage && <div className="literacy-grid-actions">
+                        <button type="button" onClick={() => openEditForm(schedule)} title="Edit jadwal" aria-label={`Edit ${schedule.activity}`}><Pencil size={13} /></button>
+                        <button type="button" onClick={() => duplicateSchedule(schedule)} title="Duplikat jadwal" aria-label={`Duplikat ${schedule.activity}`}><Copy size={13} /></button>
+                        <select aria-label={`Ubah status ${schedule.activity}`} value={schedule.status} onChange={(event) => changeStatus(schedule, event.target.value)}>{statusOptions.map((item) => <option key={item}>{item}</option>)}</select>
+                        {canDelete && <button type="button" className="danger" onClick={() => removeSchedule(schedule)} title="Hapus jadwal" aria-label={`Hapus ${schedule.activity}`}><Trash2 size={13} /></button>}
+                      </div>}
+                    </article>) : <span className="literacy-grid-empty">Slot kosong</span>}
+                  </div>;
+                })}
+              </Fragment>)}
+            </div>
           </div>}
         </section>
       )}
@@ -524,9 +635,13 @@ export default function SchoolLiteracySchedulePage({ rights, role }) {
       {form && <LiteracyScheduleForm value={form} options={options} schedules={schedules} saving={saving} error={formError} closing={formClosing} onChange={setForm} onClose={closeForm} onOpenBook={openBookDetails} onSubmit={saveSchedule} />}
       {completionTarget && <ScheduleCompletionDialog
         schedule={completionTarget}
+        status={completionStatus}
+        attendance={completionAttendance}
         value={completionNotes}
         saving={completionSaving}
         error={completionError}
+        onStatusChange={setCompletionStatus}
+        onAttendanceChange={setCompletionAttendance}
         onChange={setCompletionNotes}
         onClose={() => setCompletionTarget(null)}
         onSubmit={completeSchedule}

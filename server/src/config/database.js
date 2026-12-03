@@ -223,8 +223,17 @@ export const pool = {
 export async function initializeDatabase(schemaPath = path.join(serverRoot, 'sql', 'schema.sql')) {
   const { readFileSync } = await import('node:fs');
   sqliteDb.exec(readFileSync(schemaPath, 'utf8'));
-  const literacyColumns = sqliteDb.prepare('PRAGMA table_info(literacy_schedules)').all();
-  if (literacyColumns.length && !literacyColumns.some((column) => column.name === 'realization_notes')) {
-    sqliteDb.exec('ALTER TABLE literacy_schedules ADD COLUMN realization_notes TEXT COLLATE NOCASE NULL');
+  const literacyColumns = new Set(sqliteDb.prepare('PRAGMA table_info(literacy_schedules)').all().map(({ name }) => name));
+  const literacyMigrations = [
+    ['period_start', 'DATE NULL'],
+    ['period_end', 'DATE NULL'],
+    ['realization_status', 'TEXT COLLATE NOCASE NULL'],
+    ['attendance_count', 'INTEGER NULL'],
+    ['realization_notes', 'TEXT COLLATE NOCASE NULL']
+  ];
+  for (const [column, definition] of literacyMigrations) {
+    if (literacyColumns.size && !literacyColumns.has(column)) {
+      sqliteDb.exec(`ALTER TABLE literacy_schedules ADD COLUMN ${column} ${definition}`);
+    }
   }
 }

@@ -2742,7 +2742,11 @@
 .dashboard-announcement b { color: #35415a; }
 .dashboard-announcement p { display: -webkit-box; margin: 0; overflow: hidden; color: #6e7a90; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
-.school-library-settings-panel { padding: 18px; }
+.school-library-settings-panel { padding: 0; }
+.school-library-settings-panel > .school-settings-panel-heading,
+.school-permissions-panel > .school-settings-panel-heading { min-height: 78px; align-items: flex-start; }
+.school-library-settings-panel > :not(.school-settings-panel-heading) { margin-right: 18px; margin-left: 18px; }
+.school-library-settings-panel > .school-library-settings-section:first-of-type { border-top: 0; }
 .school-library-settings-section { padding: 17px 0; border-top: 1px solid #edf0f5; }
 .school-library-settings-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 13px; color: #35415a; font-size: 15px; }
 .school-library-settings-section h3 svg { color: #e96719; }
@@ -2753,7 +2757,7 @@
 .school-library-settings-grid small { color: #8994a6; font-weight: 450; line-height: 1.45; }
 .school-settings-check { min-height: 40px; display: flex; align-items: center; gap: 9px; color: #566278; font-weight: 600; }
 .school-settings-check input { width: 16px; height: 16px; accent-color: #ed741d; }
-.school-library-settings-savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #edf0f5; }
+.school-library-settings-savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 18px; border-top: 1px solid #edf0f5; }
 .school-library-settings-savebar > span { display: flex; align-items: center; gap: 6px; color: #8792a4; }
 .school-settings-clear-token { color: #b42332; }
 

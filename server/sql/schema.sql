@@ -80,6 +80,8 @@ CREATE TABLE IF NOT EXISTS literacy_schedules (
   schedule_type TEXT COLLATE NOCASE CHECK (schedule_type IN ('weekly', 'date')) NOT NULL,
   weekday INTEGER NULL CHECK (weekday BETWEEN 0 AND 6),
   schedule_date DATE NULL,
+  period_start DATE NULL,
+  period_end DATE NULL,
   start_time TEXT COLLATE NOCASE NOT NULL,
   end_time TEXT COLLATE NOCASE NOT NULL,
   activity TEXT COLLATE NOCASE NOT NULL,
@@ -88,13 +90,18 @@ CREATE TABLE IF NOT EXISTS literacy_schedules (
   teacher_name TEXT COLLATE NOCASE NULL,
   book_id INTEGER NULL,
   notes TEXT COLLATE NOCASE NULL,
+  realization_status TEXT COLLATE NOCASE CHECK (realization_status IN ('Terlaksana', 'Sebagian', 'Tidak Terlaksana')) NULL,
+  attendance_count INTEGER NULL CHECK (attendance_count BETWEEN 0 AND 10000),
   realization_notes TEXT COLLATE NOCASE NULL,
   status TEXT COLLATE NOCASE CHECK (status IN ('Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan')) NOT NULL DEFAULT 'Terjadwal',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_literacy_schedule_day CHECK (
-    (schedule_type = 'weekly' AND weekday IS NOT NULL AND schedule_date IS NULL) OR
-    (schedule_type = 'date' AND weekday IS NULL AND schedule_date IS NOT NULL)
+    (schedule_type = 'weekly' AND weekday IS NOT NULL AND schedule_date IS NULL
+      AND ((period_start IS NULL AND period_end IS NULL)
+        OR (period_start IS NOT NULL AND period_end IS NOT NULL AND period_start <= period_end))) OR
+    (schedule_type = 'date' AND weekday IS NULL AND schedule_date IS NOT NULL
+      AND period_start IS NULL AND period_end IS NULL)
   ),
   CONSTRAINT chk_literacy_schedule_time CHECK (end_time > start_time),
   CONSTRAINT uq_literacy_schedules_school_id_id UNIQUE (school_id, id),
