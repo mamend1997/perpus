@@ -18,6 +18,7 @@ import SchoolProfileEditor from './SchoolProfileEditor.jsx';
 import SchoolSubscriptionPage from './SchoolSubscriptionPage.jsx';
 import SchoolSettingsPage from './SchoolSettingsPage.jsx';
 import SchoolReservationsPage from './SchoolReservationsPage.jsx';
+import SchoolLiteracySchedulePage from './SchoolLiteracySchedulePage.jsx';
 import SchoolReviewsPage from './SchoolReviewsPage.jsx';
 import SchoolPublicPortalPage from './SchoolPublicPortalPage.jsx';
 import SchoolAnnouncementsPage from './SchoolAnnouncementsPage.jsx';
@@ -514,6 +515,8 @@ export default function SchoolPortal({ account, onLogout, onAccountUpdated }) {
               <SchoolFinesPage rights={activeRights} />
             ) : active === 'Booking Buku' ? (
               <SchoolReservationsPage rights={activeRights} role={role} account={profile} />
+            ) : active === 'Jadwal Literasi' ? (
+              <SchoolLiteracySchedulePage rights={activeRights} role={role} />
             ) : active === 'Ulasan & Rating' ? (
               <SchoolReviewsPage rights={activeRights} role={role} />
             ) : active === 'Pengumuman' ? (

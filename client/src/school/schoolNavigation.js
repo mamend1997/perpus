@@ -1,6 +1,6 @@
 import {
   BookOpen, Building2, FileBarChart2, FileText, LayoutDashboard, MessageSquare,
-  Activity, CalendarDays, PackagePlus, QrCode, Repeat2, Settings, Star, Tags, Ticket, Palette,
+  Activity, CalendarDays, PackagePlus, QrCode, Repeat2, Settings, Star, Tags, Ticket, Palette, Clock3,
   Trash2, Users, Wallet, LifeBuoy, CreditCard, Receipt
 } from 'lucide-react';
 
@@ -72,6 +72,7 @@ export const schoolNavigation = [
     section: 'LAYANAN PERPUSTAKAAN',
     items: [
       { label: 'Buku Tamu Digital', icon: Users, roles: allRoles, permission: 'visitors' },
+      { label: 'Jadwal Literasi', icon: Clock3, roles: allRoles, permission: 'literacy.schedules' },
       { label: 'Booking Buku', icon: Ticket, roles: allRoles, permission: 'reservations' },
       { label: 'Ulasan & Rating', icon: Star, roles: allRoles, permission: 'reviews' },
       { label: 'Portal Publik', icon: QrCode, roles: staffRoles, permission: 'master.identity' },

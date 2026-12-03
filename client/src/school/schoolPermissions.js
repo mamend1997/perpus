@@ -20,6 +20,7 @@ export const schoolPermissionFeatures = [
   { key: 'master.penerbit', label: 'Penerbit', section: 'Master Data' },
   { key: 'master.agen', label: 'Agen', section: 'Master Data' },
   { key: 'visitors', label: 'Buku Tamu Digital', section: 'Layanan Perpustakaan' },
+  { key: 'literacy.schedules', label: 'Jadwal Literasi', section: 'Layanan Perpustakaan' },
   { key: 'reservations', label: 'Booking Buku', section: 'Layanan Perpustakaan' },
   { key: 'reviews', label: 'Ulasan & Rating', section: 'Layanan Perpustakaan' },
   { key: 'announcements', label: 'Pengumuman', section: 'Layanan Perpustakaan' },
@@ -48,7 +49,7 @@ schoolPermissionByLabel['Syarat & SLA'] = 'platform.documents';
 export function defaultSchoolPermissions() {
   const memberEditable = new Set(['visitors', 'reservations', 'reviews', 'support']);
   const viewable = new Set([
-    'dashboard', 'visitors', 'reservations', 'reviews', 'announcements',
+    'dashboard', 'visitors', 'literacy.schedules', 'reservations', 'reviews', 'announcements',
     'master.academic-years', 'master.students', 'support', 'platform.documents'
   ]);
   return Object.fromEntries(schoolPermissionFeatures.map(({ key }) => [

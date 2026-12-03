@@ -73,6 +73,39 @@ CREATE TABLE IF NOT EXISTS school_classes (
   CONSTRAINT fk_school_classes_school FOREIGN KEY (school_id) REFERENCES tenants_schools (id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS literacy_schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  school_id INTEGER NOT NULL,
+  class_id INTEGER NOT NULL,
+  schedule_type TEXT COLLATE NOCASE CHECK (schedule_type IN ('weekly', 'date')) NOT NULL,
+  weekday INTEGER NULL CHECK (weekday BETWEEN 0 AND 6),
+  schedule_date DATE NULL,
+  start_time TEXT COLLATE NOCASE NOT NULL,
+  end_time TEXT COLLATE NOCASE NOT NULL,
+  activity TEXT COLLATE NOCASE NOT NULL,
+  location TEXT COLLATE NOCASE NOT NULL,
+  teacher_user_id INTEGER NULL,
+  teacher_name TEXT COLLATE NOCASE NULL,
+  book_id INTEGER NULL,
+  notes TEXT COLLATE NOCASE NULL,
+  status TEXT COLLATE NOCASE CHECK (status IN ('Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan')) NOT NULL DEFAULT 'Terjadwal',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_literacy_schedule_day CHECK (
+    (schedule_type = 'weekly' AND weekday IS NOT NULL AND schedule_date IS NULL) OR
+    (schedule_type = 'date' AND weekday IS NULL AND schedule_date IS NOT NULL)
+  ),
+  CONSTRAINT chk_literacy_schedule_time CHECK (end_time > start_time),
+  CONSTRAINT uq_literacy_schedules_school_id_id UNIQUE (school_id, id),
+  CONSTRAINT fk_literacy_schedules_school FOREIGN KEY (school_id) REFERENCES tenants_schools (id) ON DELETE CASCADE,
+  CONSTRAINT fk_literacy_schedules_class FOREIGN KEY (school_id, class_id) REFERENCES school_classes (school_id, id) ON DELETE RESTRICT,
+  CONSTRAINT fk_literacy_schedules_teacher FOREIGN KEY (school_id, teacher_user_id) REFERENCES users (school_id, id) ON DELETE RESTRICT,
+  CONSTRAINT fk_literacy_schedules_book FOREIGN KEY (school_id, book_id) REFERENCES books (school_id, id) ON DELETE RESTRICT
+);
+
+CREATE INDEX IF NOT EXISTS idx_literacy_schedules_school_class ON literacy_schedules (school_id, class_id);
+CREATE INDEX IF NOT EXISTS idx_literacy_schedules_school_date ON literacy_schedules (school_id, schedule_date, weekday);
+
 CREATE TABLE IF NOT EXISTS school_role_permissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   school_id INTEGER NOT NULL,
